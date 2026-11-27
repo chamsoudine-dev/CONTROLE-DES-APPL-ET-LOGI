@@ -2,6 +2,30 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
+## [2.2.0] — 2026-11-27
+
+### Phase 1 — Design "Premium Ultra"
+- Design tokens centralisés en HSL (couleurs, rayons, ombres, espacements, durées d'animation).
+- Thème clair et sombre avec `[data-theme="dark"]` et `[data-theme="light"]`.
+- Nouveaux composants UI : `StatCard` avec sparkline SVG, `Skeleton` animé amélioré, `EmptyState` enrichu, `Drawer`, `Tabs`, `Switch`, `SegmentedControl`, `CardDepth`, `BorderFine`.
+- Micro-interactions 150-200ms avec `prefers-reduced-motion` respecté.
+- Focus visible WCAG AA, navigation clavier, libellés ARIA.
+- Typography Inter embarquée, échelle typographique stricte, chiffres tabulaires pour les statistiques.
+
+### Phase 2 — Tableau de bord amélioré
+- À venir...
+
+### Phase 3 — Paramètres solides et robustes
+- À venir...
+
+### Phase 4 — Durcissement sécurité
+- À venir...
+
+### Phase 5 — Qualité et livraison
+- À venir...
+
+---
+
 ## [1.0.0] — 2026-11-23
 
 Première version complète.

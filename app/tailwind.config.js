@@ -15,32 +15,70 @@ export default {
     },
     extend: {
       colors: {
-        border: "var(--color-border, hsl(var(--border)))",
-        background: "var(--color-background, hsl(var(--background)))",
-        foreground: "var(--color-foreground, hsl(var(--foreground)))",
+        /* Design tokens - mapped to CSS variables */
+        border: "hsl(var(--color-border))",
+        background: "hsl(var(--color-background))",
+        foreground: "hsl(var(--color-foreground))",
         muted: {
-          DEFAULT: "var(--color-muted, hsl(var(--muted)))",
-          foreground: "var(--color-muted-foreground, hsl(var(--muted-foreground)))",
+          DEFAULT: "hsl(var(--color-muted))",
+          foreground: "hsl(var(--color-muted-foreground))",
         },
         primary: {
-          DEFAULT: "var(--color-primary, hsl(var(--primary)))",
-          foreground: "var(--color-primary-foreground, hsl(var(--primary-foreground)))",
+          DEFAULT: "hsl(var(--color-primary))",
+          foreground: "hsl(var(--color-primary-foreground))",
         },
         destructive: {
-          DEFAULT: "var(--color-destructive, hsl(var(--destructive)))",
-          foreground: "var(--color-destructive-foreground, hsl(var(--destructive-foreground)))",
+          DEFAULT: "hsl(var(--color-destructive))",
+          foreground: "hsl(var(--color-destructive-foreground))",
         },
         card: {
-          DEFAULT: "var(--color-card, hsl(var(--card)))",
-          foreground: "var(--color-card-foreground, hsl(var(--card-foreground)))",
+          DEFAULT: "hsl(var(--color-card))",
+          foreground: "hsl(var(--color-card-foreground))",
         },
-        success: "var(--color-success, hsl(var(--success)))",
-        warning: "var(--color-warning, hsl(var(--warning)))",
+        success: {
+          DEFAULT: "hsl(var(--color-success))",
+          foreground: "hsl(var(--color-success-foreground))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--color-warning))",
+          foreground: "hsl(var(--color-warning-foreground))",
+        },
       },
       borderRadius: {
-        lg: "var(--radius-lg, 0.6rem)",
-        md: "var(--radius-md, 0.45rem)",
-        sm: "var(--radius-sm, 0.3rem)",
+        lg: "var(--radius-lg)",
+        md: "var(--radius-md)",
+        sm: "var(--radius-sm)",
+        xl: "var(--radius-xl)",
+      },
+      boxShadow: {
+        sm: "var(--shadow-sm)",
+        md: "var(--shadow-md)",
+        lg: "var(--shadow-lg)",
+        xl: "var(--shadow-xl)",
+      },
+      spacing: {
+        1: "var(--spacing-1)",
+        2: "var(--spacing-2)",
+        3: "var(--spacing-3)",
+        4: "var(--spacing-4)",
+        5: "var(--spacing-5)",
+        6: "var(--spacing-6)",
+        8: "var(--spacing-8)",
+        10: "var(--spacing-10)",
+        12: "var(--spacing-12)",
+        16: "var(--spacing-16)",
+      },
+      transitionDuration: {
+        fast: "var(--duration-fast)",
+        normal: "var(--duration-normal)",
+        slow: "var(--duration-slow)",
+      },
+      zIndex: {
+        tooltip: "var(--z-tooltip)",
+        fixed: "var(--z-fixed)",
+        sticky: "var(--z-sticky)",
+        dropdown: "var(--z-dropdown)",
+        modal: "var(--z-modal)",
       },
       keyframes: {
         "accordion-down": {
@@ -59,11 +97,31 @@ export default {
           from: { scale: 0.95 },
           to: { scale: 1 },
         },
+        "fade-in": {
+          "0%": { opacity: "0", transform: "translateY(-10px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        "fade-out": {
+          "0%": { opacity: "1", transform: "translateY(-10px)" },
+          "100%": { opacity: "0", transform: "translateY(10px)" },
+        },
+        "scale-in": {
+          "0%": { opacity: "0", transform: "scale(0.95)" },
+          "100%": { opacity: "1", transform: "scale(1)" },
+        },
+        "scale-out": {
+          "0%": { opacity: "1", transform: "scale(1)" },
+          "100%": { opacity: "0", transform: "scale(0.95)" },
+        },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
+        "accordion-down": "accordion-down var(--duration-normal) ease-out",
+        "accordion-up": "accordion-up var(--duration-normal) ease-out",
         "caret-blink": "caret-blink 1.2s ease-out infinite",
+        "fade-in": "fade-in var(--duration-normal) ease-out",
+        "fade-out": "fade-out var(--duration-normal) ease-out",
+        "scale-in": "scale-in var(--duration-normal) ease-out",
+        "scale-out": "scale-out var(--duration-normal) ease-out",
       },
     },
   },
@@ -81,6 +139,13 @@ export default {
         },
       }, {
         safety: false,
+      });
+    },
+    function ({ addBase }: any) {
+      addBase({
+        ":root": {
+          tabSize: "2",
+        },
       });
     },
   ],

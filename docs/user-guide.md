@@ -1,5 +1,7 @@
 # Guide utilisateur — Control Center
 
+Version : **2.2.0** (Premium Ultra Design)
+
 ## 1. Installation
 
 Téléchargez l'installateur de votre système sur la page **Releases** du dépôt :
