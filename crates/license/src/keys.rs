@@ -24,8 +24,10 @@ impl std::fmt::Debug for SigningKeyPair {
 impl SigningKeyPair {
     /// Génère une nouvelle paire depuis le générateur aléatoire du système.
     pub fn generate() -> Self {
-        let sk = SigningKey::generate(&mut rand_core::OsRng);
-        Self::from_seed(&sk.to_bytes()).expect("graine de 32 octets")
+        // Graine de 32 octets tirée du générateur du système (une clé Ed25519 = sa graine).
+        let mut seed = Zeroizing::new([0u8; 32]);
+        rand_core::RngCore::fill_bytes(&mut rand_core::OsRng, seed.as_mut());
+        Self::from_seed(seed.as_ref()).expect("graine de 32 octets")
     }
 
     /// Reconstruit la paire depuis la graine (32 octets) conservée dans le trousseau.
