@@ -85,7 +85,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: e2e-capture
-          path: e2e-after-setup.png
+          path: |
+            e2e-after-setup.png
+            e2e-app.log
           if-no-files-found: warn
 
   sdk-ts:
