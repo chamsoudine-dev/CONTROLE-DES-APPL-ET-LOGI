@@ -36,8 +36,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --title "Control Center $TAG" --notes-file notes.md
-          ID=$(gh api "repos/${{ github.repository }}/releases?per_page=100" --jq ".[] | select(.tag_name==\"$TAG\") | .id" | head -n1)
+          ID=$(gh release view "$TAG" --json databaseId --jq .databaseId 2>/dev/null || true)
+          if [ -z "$ID" ]; then
+            ID=$(gh api "repos/${{ github.repository }}/releases" -f tag_name="$TAG" -f name="Control Center $TAG" -F draft=true -f body="$(cat notes.md)" --jq .id)
+          fi
+          echo "Release id = $ID"
           test -n "$ID" || { echo "::error::Release $TAG introuvable"; exit 1; }
           echo "id=$ID" >> "$GITHUB_OUTPUT"
       - name: Archive ZIP du code source complet
