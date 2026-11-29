@@ -169,6 +169,7 @@ jobs:
         working-directory: app
         env:
           NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.0.12077973
+          TARGET_RANLIB: ${{ env.ANDROID_HOME }}/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib
         run: npx tauri android build --apk --ci
       - name: Signature de l'APK (keystore en secret) ou APK de test
         env:
