@@ -2,6 +2,36 @@
 
 Version : **2.2.0** (Premium Ultra Design)
 
+## Nouveautés v2.2.0
+
+### Design Premium Ultra
+- Interface sombre/clair avec tokens HSL centralisés, micro-interactions 150-200ms, respect `prefers-reduced-motion`.
+- Nouveaux composants : StatCard avec sparkline, Switch, SegmentedControl, Drawer, Tabs, EmptyState enrichi.
+
+### Tableau de bord amélioré
+- Bandeau KPI : applications en ligne/hors ligne, quota GitHub, alertes, licences à échéance (30j).
+- Actualisation automatique toutes les 60s.
+
+### Paramètres réorganisés (11 sections avec recherche)
+1. **Général** : nom, langue FR/EN
+2. **Apparence** : thème (sombre/clair/système), densité, raccourcis clavier
+3. **Sécurité** : autolock, 2FA, PIN, phrase secrète, rappel expiration jeton GitHub (7/14/30/60/90j)
+4. **Confidentialité** : masquage secrets, flou focus/inactivité, effacement presse-papiers auto, "ne jamais afficher"
+5. **Comptes et jetons** : GitHub (reconnexion, guide renouvellement)
+6. **Synchronisation** : dépôt chiffré, appareils, QR pairing, phrase secrète
+7. **Sauvegardes** : export/import `.ccvault`, rappels, vérification intégrité
+8. **Mises à jour** : auto, explication erreur "Could not fetch valid release JSON"
+9. **Notifications** : CI, clés, licences, releases, hors-ligne
+10. **Avancé** : diagnostic sans secret, réinitialisation protégée, journal audit export
+11. **À propos** : version, dépendances, liens sécurité
+
+### Durcissement sécurité
+- Scan secrets gitleaks en CI (dépôt + historique)
+- CSP stricte, capabilities minimales, sourcemaps désactivées, console.* retirées en release
+- Rust : LTO, strip, panic=abort, zeroize secrets
+
+---
+
 ## 1. Installation
 
 Téléchargez l'installateur de votre système sur la page **Releases** du dépôt :

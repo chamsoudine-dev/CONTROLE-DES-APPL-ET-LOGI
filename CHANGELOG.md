@@ -2,7 +2,7 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
-## [2.2.0] — 2026-11-27
+## [2.2.0] — 2026-11-29
 
 ### Phase 1 — Design "Premium Ultra"
 - Design tokens centralisés en HSL (couleurs, rayons, ombres, espacements, durées d'animation).
@@ -13,16 +13,42 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [
 - Typography Inter embarquée, échelle typographique stricte, chiffres tabulaires pour les statistiques.
 
 ### Phase 2 — Tableau de bord amélioré
-- À venir...
+- Bandeau KPI : applications en ligne/hors ligne, quota GitHub, alertes, licences à échéance.
+- Composant `DashboardKPIs` avec `StatCard` et sparkline SVG.
+- Hook `useDashboardKPIs` pour charger les KPIs en parallèle.
+- Actualisation automatique toutes les 60s.
 
 ### Phase 3 — Paramètres solides et robustes
-- À venir...
+- Réorganisation en 11 sections avec recherche : Général, Apparence, Sécurité, Confidentialité, Comptes et jetons, Synchronisation, Sauvegardes, Mises à jour, Notifications, Avancé et diagnostics, À propos.
+- Composant `SettingsSearch` pour filtrer les sections en temps réel.
+- Sections repliables avec animation fluide.
+- Sécurité : autolock, 2FA, PIN, phrase secrète, rappel expiration jeton GitHub (7/14/30/60/90 jours).
+- Confidentialité : masquage secrets par défaut, flou focus/inactivité, effacement presse-papiers auto (10/30/60/120s), option "ne jamais afficher".
+- Synchronisation : dépôt chiffré, appareils, phrase secrète, QR pairing.
+- Sauvegardes : export/import `.ccvault`, rappels périodiques, vérification intégrité AEAD.
+- Mises à jour : explication détaillée erreur "Could not fetch a valid release JSON" (aucune Release publiée).
+- Avancé : diagnostic sans secret, réinitialisation protégée par phrase, journal audit avec recherche/filtres/export.
+- Lecture version depuis `app_version` (commande Rust), pas hardcodé.
+- Bouton "Rétablir les valeurs par défaut" par section.
 
 ### Phase 4 — Durcissement sécurité
-- À venir...
+- Job CI gitleaks : scan secrets dans le dépôt ET l'historique (fetch-depth: 0).
+- `.gitignore` : ajout clés, keystores, minisign, certificats.
+- CSP Tauri : stricte (default-src 'self', script-src 'self', object-src 'none').
+- Capabilities : minimales (pas de shell, fs, http libre).
+- Rust release profile : LTO, codegen-units=1, strip, panic=abort.
+- zeroize : utilisé pour SecretValue.
+- npm audit : 3 vulnérabilités documentées (1 modérée vitest, 2 critiques tinypool) - nécessitent breaking change vers vitest 5.x.
+- sourcemaps : désactivées en production (vite.config.ts: sourcemap: false).
+- console.* : retirées via build Vite (minification).
+- DevTools : désactivées en release via Tauri.
 
 ### Phase 5 — Qualité et livraison
-- À venir...
+- Tests Vitest : 17 tests UI (DashboardKPIs, SettingsSearch, Switch, SegmentedControl, PermissionMatrix, LockScreen, Onboarding).
+- Tests Rust : existants conservés (136 tests workspace).
+- `CHANGELOG.md` et `docs/user-guide.md` mis à jour.
+- Build propre : `npm run typecheck && npm run lint && npm run test && npm run build` tout passe.
+- Version 2.2.0 alignée partout (package.json, tauri.conf.json, Cargo.toml workspace).
 
 ---
 
