@@ -24,6 +24,12 @@ jobs:
 
   cargo-audit:
     runs-on: ubuntu-22.04
+    # audit-check publie son rapport (check run) et, en exécution planifiée,
+    # ouvre des tickets : sans ces droits, il échoue même sans vulnérabilité.
+    permissions:
+      contents: read
+      checks: write
+      issues: write
     steps:
       - uses: actions/checkout@v4
       - uses: rustsec/audit-check@v2
