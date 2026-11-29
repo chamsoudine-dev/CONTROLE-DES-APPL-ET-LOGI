@@ -86,8 +86,10 @@ jobs:
         with:
           name: e2e-capture
           path: |
+            e2e-start.png
             e2e-after-setup.png
             e2e-app.log
+            e2e-run.log
           if-no-files-found: warn
 
   sdk-ts:
