@@ -1,40 +1,51 @@
-// Bandeau KPI du tableau de bord : apps en ligne/hors ligne, alertes, quota GitHub, licences à échéance
-import * as React from "react";
-import { AlertCircle, Cloud, Github, CalendarCheck } from "lucide-react";
-import { call, type App, type RateState } from "@/lib/api";
-import { Card, CardTitle } from "@/components/ui";
-import type { License } from "@/lib/api";
+// Bandeau KPI du tableau de bord : apps en ligne, quota GitHub, alertes, licences à échéance.
+import { cn } from "@/lib/utils";
 
-interface KPICardProps {
-  icon: React.ReactNode;
+type Tone = "default" | "success" | "warning" | "destructive" | "muted";
+const toneText: Record<Tone, string> = {
+  default: "text-muted-foreground",
+  success: "text-success",
+  warning: "text-warning",
+  destructive: "text-destructive",
+  muted: "text-muted-foreground",
+};
+
+function KPICard({
+  title,
+  value,
+  suffix,
+  subtitle,
+  tone,
+  meter,
+}: {
   title: string;
   value: number | string;
+  suffix?: string;
   subtitle: string;
-  tone: "default" | "success" | "warning" | "destructive" | "muted";
-}
-
-function KPICard({ icon, title, value, subtitle, tone }: KPICardProps) {
-  const toneColors = {
-    default: "text-muted-foreground",
-    success: "text-success",
-    warning: "text-warning",
-    destructive: "text-destructive",
-    muted: "text-muted-foreground",
+  tone: Tone;
+  meter?: { ratio: number; tone: Tone };
+}) {
+  const bar: Record<Tone, string> = {
+    default: "bg-primary",
+    success: "bg-success",
+    warning: "bg-warning",
+    destructive: "bg-destructive",
+    muted: "bg-muted-foreground",
   };
-
   return (
-    <Card className="h-full">
-      <CardTitle>
-        <div className="flex items-center gap-3">
-          <span className="rounded-md bg-muted p-2">{icon}</span>
-          <div>
-            <p className="text-xs font-medium text-muted-foreground">{title}</p>
-            <p className={`text-2xl font-bold ${toneColors[tone]}`}>{value}</p>
-          </div>
+    <div className="flex flex-col gap-2.5 rounded-lg border bg-card p-[18px]">
+      <span className="text-[13px] text-muted-foreground">{title}</span>
+      <span className="tabular text-[28px] font-semibold leading-none tracking-tightish">
+        {value}
+        {suffix && <span className="text-lg font-medium text-muted-foreground/70">{suffix}</span>}
+      </span>
+      {meter && (
+        <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
+          <div className={cn("h-full rounded-full", bar[meter.tone])} style={{ width: `${Math.round(meter.ratio * 100)}%` }} />
         </div>
-      </CardTitle>
-      <p className="text-xs text-muted-foreground">{subtitle}</p>
-    </Card>
+      )}
+      <span className={cn("text-xs", toneText[tone])}>{subtitle}</span>
+    </div>
   );
 }
 
@@ -55,97 +66,45 @@ export function DashboardKPIs({
   githubRateLimit,
   licensesExpiring,
 }: DashboardKPIsProps) {
+  const total = appsOnline + appsOffline;
+  const ratio = githubRateLimit > 0 ? Math.min(1, githubRateRemaining / githubRateLimit) : 0;
+  const low = githubRateRemaining < 500;
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <KPICard
-        icon={<Cloud className="h-5 w-5" />}
         title="Applications en ligne"
         value={appsOnline}
-        subtitle={`${appsOffline} hors ligne`}
-        tone={appsOffline > 0 ? "muted" : "success"}
+        suffix={total > 0 ? ` / ${total}` : undefined}
+        subtitle={appsOffline > 0 ? `${appsOffline} hors ligne` : "toutes opérationnelles"}
+        tone={appsOffline > 0 ? "destructive" : "success"}
       />
       <KPICard
-        icon={<Github className="h-5 w-5" />}
         title="Quota GitHub"
         value={githubRateRemaining}
-        subtitle={`sur ${githubRateLimit}`}
-        tone={githubRateRemaining < 500 ? "warning" : "muted"}
+        meter={{ ratio, tone: low ? "warning" : "success" }}
+        subtitle={`sur ${githubRateLimit} requêtes / heure`}
+        tone={low ? "warning" : "muted"}
       />
       <KPICard
-        icon={<AlertCircle className="h-5 w-5" />}
         title="Alertes"
         value={alertsCount}
         subtitle={alertsCount > 0 ? "à traiter" : "aucune"}
-        tone={alertsCount > 0 ? "destructive" : "success"}
+        tone={alertsCount > 0 ? "warning" : "success"}
       />
       <KPICard
-        icon={<CalendarCheck className="h-5 w-5" />}
         title="Licences"
         value={licensesExpiring}
-        subtitle={licensesExpiring > 0 ? "à échanger" : "au ok"}
+        subtitle={licensesExpiring > 0 ? "expirent sous 30 jours" : "aucune échéance proche"}
         tone={licensesExpiring > 0 ? "warning" : "muted"}
       />
     </div>
   );
 }
 
-// Hook pour charger les KPI
-export function useDashboardKPIs() {
-  const [data, setData] = React.useState<{
-    appsOnline: number;
-    appsOffline: number;
-    githubRateRemaining: number;
-    githubRateLimit: number;
-    licensesExpiring: number;
-  }>({
-    appsOnline: 0,
-    appsOffline: 0,
-    githubRateRemaining: 0,
-    githubRateLimit: 5000,
-    licensesExpiring: 0,
-  });
-
-  const load = React.useCallback(async () => {
-    try {
-      const [apps, rate, licenses] = await Promise.all([
-        call<App[]>("apps_list"),
-        call<RateState>("github_rate"),
-        call<License[]>("licenses_list"),
-      ]);
-
-      // Compter apps en ligne
-      let online = 0;
-      for (const app of apps) {
-        try {
-          const status = await call<{ online: boolean | null }>("app_status", { appId: app.id });
-          if (status?.online === true) online++;
-        } catch {
-          // ignorer
-        }
-      }
-
-      // Compter licences expirées dans les 30 prochains jours
-      const now = new Date();
-      const thirtyDays = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-      const expiring = licenses.filter(l =>
-        l.expires_at && new Date(l.expires_at) <= thirtyDays && l.status === "active"
-      ).length;
-
-      setData({
-        appsOnline: online,
-        appsOffline: apps.length - online,
-        githubRateRemaining: rate.remaining,
-        githubRateLimit: rate.limit,
-        licensesExpiring: expiring,
-      });
-    } catch {
-      // ignorer les erreurs silencieusement
-    }
-  }, []);
-
-  React.useEffect(() => {
-    load();
-  }, [load]);
-
-  return data;
+/** Compte les licences actives qui expirent dans les 30 prochains jours. */
+export function countExpiring(licenses: { expires_at?: string | null; status: string }[], now = Date.now()): number {
+  const limit = now + 30 * 24 * 60 * 60 * 1000;
+  return licenses.filter((l) => l.status === "active" && l.expires_at && new Date(l.expires_at).getTime() <= limit).length;
 }
+
+export type { DashboardKPIsProps };

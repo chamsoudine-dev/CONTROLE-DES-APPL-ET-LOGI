@@ -33,7 +33,8 @@ describe("PermissionMatrix", () => {
 describe("Onboarding", () => {
   it("étapes", () => {
     render(<Stepper step={2} />);
-    expect(screen.getByText(/GitHub/).textContent).toContain("●");
+    expect(screen.getByText("GitHub").closest("li")?.getAttribute("aria-current")).toBe("step");
+    expect(screen.getByText("Profil").closest("li")?.getAttribute("aria-current")).toBeNull();
   });
 });
 

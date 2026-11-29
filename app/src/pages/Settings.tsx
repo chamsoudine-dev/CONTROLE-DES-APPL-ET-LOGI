@@ -27,6 +27,7 @@ import { useReauth } from "@/components/Reauth";
 import { GithubStep } from "./Onboarding";
 import { SettingsSearch } from "@/components/SettingsSearch";
 import { cn } from "@/lib/utils";
+import { getTheme, setTheme as saveTheme, type ThemeChoice } from "@/lib/theme";
 
 export function Settings({ onChanged }: { onChanged: () => void }) {
   const [profile, setProfile] = React.useState<Profile | null>(null);
@@ -271,23 +272,12 @@ function GeneralSettings({ profile, act }: { profile: Profile; act: Act }) {
 // ============================================================================
 
 function AppearanceSettings() {
-  const [theme, setTheme] = React.useState<"dark" | "light" | "system">("dark");
+  const [theme, setTheme] = React.useState<ThemeChoice>(getTheme);
   const [density, setDensity] = React.useState<"comfortable" | "compact">("comfortable");
   const [shortcuts, setShortcuts] = React.useState(false);
 
   React.useEffect(() => {
-    const saved = localStorage.getItem("theme") as "dark" | "light" | "system" | null;
-    if (saved) setTheme(saved);
-  }, []);
-
-  React.useEffect(() => {
-    if (theme === "system") {
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      document.documentElement.setAttribute("data-theme", prefersDark ? "dark" : "light");
-    } else {
-      document.documentElement.setAttribute("data-theme", theme);
-    }
-    localStorage.setItem("theme", theme);
+    saveTheme(theme);
   }, [theme]);
 
   return (

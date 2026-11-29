@@ -11,11 +11,15 @@ HOME_DIR=$(mktemp -d)
 cat > "$HOME_DIR/run.sh" <<'INNER'
 "$BIN" >"$APPLOG" 2>&1 &
 sleep 10
-t() { xdotool mousemove "$1" "$2" click 1; sleep 1.5; xdotool type --delay 90 "$3"; sleep 1; }
-t 640 293 "E2E User"
-t 640 377 "correct horse battery staple"
-t 640 537 "correct horse battery staple"
-xdotool mousemove 427 665 click 1
+# Saisie au clavier (indépendante de la mise en page) : un clic dans le panneau de gauche,
+# sans aucun champ, donne le focus à la fenêtre ; Tab atteint alors le premier champ du formulaire
+# (Nom affiché), puis Phrase secrète, puis Confirmer ; Entrée valide le formulaire.
+typ() { xdotool type --delay 90 "$1"; sleep 1; }
+xdotool mousemove 120 760 click 1; sleep 1.5
+xdotool key Tab; sleep 0.5; typ "E2E User"
+xdotool key Tab; sleep 0.5; typ "correct horse battery staple"
+xdotool key Tab; sleep 0.5; typ "correct horse battery staple"
+xdotool key Return
 sleep 10
 import -window root "$SHOT" || true
 kill %1

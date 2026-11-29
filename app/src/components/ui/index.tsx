@@ -1,27 +1,28 @@
 // Petits composants dans l'esprit shadcn/ui (copiés localement, sans dépendance distante).
+// Style « Graphite » : bordures fines, peu d'ombres, une seule couleur d'accent.
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
 type ButtonVariant = "default" | "outline" | "ghost" | "destructive" | "secondary" | "link";
 const variants: Record<ButtonVariant, string> = {
-  default: "bg-primary text-primary-foreground hover:opacity-90",
-  outline: "border bg-transparent hover:bg-muted",
-  ghost: "hover:bg-muted",
-  destructive: "bg-destructive text-destructive-foreground hover:opacity-90",
-  secondary: "bg-muted text-foreground hover:opacity-80",
-  link: "underline-offset-4 hover:underline text-primary",
+  default: "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
+  outline: "border border-input bg-card text-foreground hover:bg-muted",
+  ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
+  destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+  secondary: "bg-muted text-foreground hover:bg-muted/70",
+  link: "h-auto px-0 text-primary underline-offset-4 hover:underline",
 };
 
 export const Button = React.forwardRef<
   HTMLButtonElement,
-  React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: "sm" | "md" }
+  React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: "sm" | "md" | "lg" }
 >(({ className, variant = "default", size = "md", ...props }, ref) => (
   <button
     ref={ref}
     className={cn(
-      "inline-flex items-center justify-center gap-2 rounded-md font-medium transition disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-      "duration-150 ease-out",
-      size === "sm" ? "h-8 px-3 text-sm" : "h-10 px-4 text-sm",
+      "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium",
+      "transition-colors duration-150 ease-out disabled:pointer-events-none disabled:opacity-50",
+      size === "sm" ? "h-8 px-3 text-[13px]" : size === "lg" ? "h-11 px-5 text-[15px]" : "h-9 px-3.5 text-sm",
       variants[variant],
       className,
     )}
@@ -30,47 +31,29 @@ export const Button = React.forwardRef<
 ));
 Button.displayName = "Button";
 
+const fieldBase =
+  "w-full rounded-md border border-input bg-background text-sm text-foreground placeholder:text-muted-foreground/70 " +
+  "outline-none transition-[border-color,box-shadow] duration-150 focus:border-primary focus:ring-[3px] focus:ring-primary/20 " +
+  "disabled:cursor-not-allowed disabled:opacity-60";
+
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => (
-    <input
-      ref={ref}
-      autoComplete="off"
-      spellCheck={false}
-      className={cn(
-        "h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-primary transition-colors duration-150",
-        className,
-      )}
-      {...props}
-    />
+    <input ref={ref} autoComplete="off" spellCheck={false} className={cn(fieldBase, "h-10 px-3", className)} {...props} />
   ),
 );
 Input.displayName = "Input";
 
 export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return (
-    <textarea
-      spellCheck={false}
-      {...props}
-      className={cn(
-        "w-full rounded-md border bg-background p-3 font-mono text-sm outline-none focus:ring-2 focus:ring-primary transition-colors duration-150",
-        props.className,
-      )}
-    />
-  );
+  return <textarea spellCheck={false} {...props} className={cn(fieldBase, "p-3 font-mono", props.className)} />;
 }
 Textarea.displayName = "Textarea";
 
 export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <select
-      {...props}
-      className={cn("h-10 w-full rounded-md border bg-background px-3 text-sm appearance-none", props.className)}
-    />
-  );
+  return <select {...props} className={cn(fieldBase, "h-10 px-3", props.className)} />;
 }
 
 export function Label({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <label className={cn("mb-1 block text-sm font-medium", className)}>{children}</label>;
+  return <label className={cn("mb-1.5 block text-sm font-medium text-foreground", className)}>{children}</label>;
 }
 
 export function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
@@ -84,55 +67,76 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
-  return (
-    <div
-      className={cn(
-        "rounded-lg border bg-card p-5 text-card-foreground shadow-sm",
-        "transition-all duration-150 ease-out hover:shadow-md",
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
+  return <div className={cn("rounded-lg border bg-card p-5 text-card-foreground", className)}>{children}</div>;
 }
 
 export function CardTitle({ children, actions }: { children: React.ReactNode; actions?: React.ReactNode }) {
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-lg font-semibold">{children}</h2>
+      <h2 className="text-[15px] font-semibold">{children}</h2>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
 
-type Tone = "default" | "success" | "warning" | "destructive" | "muted";
+/** En-tête de page : titre, sous-titre et actions alignées à droite. */
+export function PageHeader({
+  title,
+  description,
+  actions,
+}: {
+  title: string;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold">{title}</h1>
+        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+export type Tone = "default" | "success" | "warning" | "destructive" | "muted";
 const tones: Record<Tone, string> = {
-  default: "bg-primary/10 text-primary",
-  success: "bg-success/15 text-success",
-  warning: "bg-warning/15 text-warning",
-  destructive: "bg-destructive/15 text-destructive",
-  muted: "bg-muted text-muted-foreground",
+  default: "bg-primary/10 text-primary border-primary/20",
+  success: "bg-success/10 text-success border-success/20",
+  warning: "bg-warning/10 text-warning border-warning/20",
+  destructive: "bg-destructive/10 text-destructive border-destructive/20",
+  muted: "bg-muted text-muted-foreground border-border",
 };
-export function Badge({ tone = "default", children }: { tone?: Tone; children: React.ReactNode }) {
+const dots: Record<Tone, string> = {
+  default: "bg-primary",
+  success: "bg-success",
+  warning: "bg-warning",
+  destructive: "bg-destructive",
+  muted: "bg-muted-foreground/60",
+};
+
+export function Badge({ tone = "default", dot, children }: { tone?: Tone; dot?: boolean; children: React.ReactNode }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium transition-colors duration-150",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium",
         tones[tone],
       )}
     >
+      {dot && <span aria-hidden className={cn("h-1.5 w-1.5 rounded-full", dots[tone])} />}
       {children}
     </span>
   );
 }
 
+export function Dot({ tone = "default", className }: { tone?: Tone; className?: string }) {
+  return <span aria-hidden className={cn("inline-block h-2 w-2 shrink-0 rounded-full", dots[tone], className)} />;
+}
+
 export function Alert({ tone = "default", children }: { tone?: Tone; children: React.ReactNode }) {
   return (
-    <div
-      className={cn("rounded-md px-3 py-2 text-sm", tones[tone])}
-      role="alert"
-    >
+    <div className={cn("rounded-md border px-3.5 py-2.5 text-sm leading-relaxed", tones[tone])} role="alert">
       {children}
     </div>
   );
@@ -149,47 +153,38 @@ export function Modal({
   onClose: () => void;
   children: React.ReactNode;
 }) {
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px] animate-in fade-in-0"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
       <div
-        className="max-h-[90vh] w-full max-w-lg overflow-auto rounded-lg border bg-card p-5 shadow-lg"
+        className="max-h-[90vh] w-full max-w-lg overflow-auto rounded-xl border bg-card p-6 shadow-lg animate-in fade-in-0 zoom-in-95"
         role="document"
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-lg font-semibold">{title}</h3>
-          <button
-            className="text-muted-foreground hover:text-foreground"
-            onClick={onClose}
-            aria-label="Fermer"
-          >
-            ✕
-          </button>
-        </div>
+        <ModalHeader title={title} onClose={onClose} />
         {children}
       </div>
     </div>
   );
 }
 
-export function ModalHeader({
-  title,
-  onClose,
-}: {
-  title: string;
-  onClose?: () => void;
-}) {
+export function ModalHeader({ title, onClose }: { title: string; onClose?: () => void }) {
   return (
-    <div className="mb-4 flex items-center justify-between">
-      <h3 className="text-lg font-semibold">{title}</h3>
+    <div className="mb-4 flex items-center justify-between gap-4">
+      <h3 className="text-base font-semibold">{title}</h3>
       {onClose && (
         <button
-          className="text-muted-foreground hover:text-foreground"
+          className="grid h-7 w-7 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
           onClick={onClose}
           aria-label="Fermer"
         >
@@ -211,16 +206,15 @@ export function Spinner() {
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="py-6 text-center text-sm text-muted-foreground">{children}</p>;
+  return <p className="py-8 text-center text-sm text-muted-foreground">{children}</p>;
 }
 
-// NEW: Toast component
 type ToastVariant = "default" | "success" | "warning" | "destructive";
 const toastVariants: Record<ToastVariant, string> = {
-  default: "bg-card text-card-foreground border",
-  success: "bg-success/20 text-success border-success/30",
-  warning: "bg-warning/20 text-warning border-warning/30",
-  destructive: "bg-destructive/20 text-destructive border-destructive/30",
+  default: "border-border",
+  success: "border-success/40",
+  warning: "border-warning/40",
+  destructive: "border-destructive/40",
 };
 
 type ToastAction = { label: string; onClick: () => void };
@@ -237,35 +231,35 @@ export function Toast({
   action?: ToastAction;
   duration?: number;
 }) {
-  const [isVisible, setVisible] = React.useState(true);
-  const [hasAutoClosed, setAutoClosed] = React.useState(false);
+  const [visible, setVisible] = React.useState(true);
 
   React.useEffect(() => {
     const timer = setTimeout(() => setVisible(false), duration);
     return () => clearTimeout(timer);
   }, [duration]);
 
-  if (!isVisible && hasAutoClosed) return null;
+  if (!visible) return null;
 
   return (
     <div
+      role="status"
       className={cn(
-        "fixed bottom-4 right-4 flex items-center gap-3 rounded-lg px-5 py-3 shadow-lg z-50",
-        "transform transition-transform duration-300 ease-out",
-        "border-t-4",
+        "fixed bottom-4 right-4 z-50 flex max-w-sm items-center gap-3 rounded-lg border bg-card px-4 py-3 text-card-foreground shadow-lg",
+        "animate-in fade-in-0 slide-in-from-bottom-2",
         toastVariants[variant],
       )}
     >
-      <div className="flex-1 min-w-0">
-        <p className="font-medium truncate">{title}</p>
-        {description && <p className="text-sm truncate opacity-90">{description}</p>}
+      {variant !== "default" && <Dot tone={variant} />}
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-medium">{title}</p>
+        {description && <p className="truncate text-sm text-muted-foreground">{description}</p>}
       </div>
       {action && (
         <button
-          className="ml-3 rounded-md px-2 py-1 text-xs font-medium transition-colors duration-150 hover:opacity-80"
+          className="rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-muted"
           onClick={() => {
             action.onClick();
-            setAutoClosed(true);
+            setVisible(false);
           }}
         >
           {action.label}
@@ -275,31 +269,24 @@ export function Toast({
   );
 }
 
-// NEW: Tooltip component
-export function Tooltip({
-  children,
-  title,
-}: {
-  children: React.ReactNode;
-  title: string;
-}) {
+export function Tooltip({ children, title }: { children: React.ReactNode; title: string }) {
   const [visible, setVisible] = React.useState(false);
   return (
     <div
       className="relative inline-flex items-center"
       onMouseEnter={() => setVisible(true)}
       onMouseLeave={() => setVisible(false)}
+      onFocus={() => setVisible(true)}
+      onBlur={() => setVisible(false)}
     >
       {children}
       <div
         role="tooltip"
         className={cn(
-          "absolute left-1/2 -translate-x-1/2 bottom-full mb-2",
-          "bg-muted text-muted-foreground text-xs rounded-md px-2 py-1 shadow-sm",
-          "border border-muted/50",
-          "opacity-0 transition-all duration-200 ease-out",
-          visible && "opacity-100 translate-y-0",
-          visible || "translate-y-1",
+          "pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap",
+          "rounded-md border bg-card px-2 py-1 text-xs text-foreground shadow-md",
+          "transition-opacity duration-150",
+          visible ? "opacity-100" : "opacity-0",
         )}
       >
         {title}
@@ -308,35 +295,10 @@ export function Tooltip({
   );
 }
 
-// NEW: Skeleton component
-export function Skeleton({
-  className,
-  animated = true,
-}: {
-  className?: string;
-  animated?: boolean;
-}) {
-  const baseClasses = cn(
-    "rounded-md bg-gradient-to-r from-transparent via-muted/30 to-transparent",
-    "shimmer:shimmer-shadow",
-    className,
-  );
-
-  if (!animated) return <span className={baseClasses} />;
-
-  return (
-    <span
-      className={cn(
-        "animate-shimmer",
-        "bg-gradient-to-r from-transparent via-muted/30 to-transparent",
-        "shimmer-shadow",
-        baseClasses,
-      )}
-    />
-  );
+export function Skeleton({ className, animated = true }: { className?: string; animated?: boolean }) {
+  return <span className={cn("block rounded-md bg-muted", animated && "animate-pulse", className)} />;
 }
 
-// NEW: StatCard with sparkline SVG
 export function StatCard({
   value,
   label,
@@ -352,51 +314,28 @@ export function StatCard({
   sparkline?: number[];
   className?: string;
 }) {
-  const [width, setWidth] = React.useState(200);
-  const ref = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
-    if (ref.current) {
-      setWidth(ref.current.offsetWidth);
-    }
-  }, []);
-
-  const sparklinePath = sparkline
-    ? sparkline
-        .map((v, i) => `${(i / (sparkline.length - 1)) * 100}% ${v}%`)
-        .join(" L ")
-    : "";
+  const points =
+    sparkline && sparkline.length > 1
+      ? sparkline.map((v, i) => `${(i / (sparkline.length - 1)) * 100},${48 - (Math.max(0, Math.min(100, v)) / 100) * 44}`).join(" ")
+      : "";
 
   return (
-    <Card className={cn(className, "h-full flex flex-col justify-between")}>
-      {icon && <div className="flex justify-center mb-3">{icon}</div>}
-      <div className="flex-1">
-        <p className="text-sm font-medium truncate">{label}</p>
-        <p className="text-2xl font-bold">{typeof value === "number" ? value : value}</p>
+    <Card className={cn("flex h-full flex-col gap-3", className)}>
+      <div className="flex items-center justify-between gap-2">
+        <p className="truncate text-[13px] text-muted-foreground">{label}</p>
+        {icon && <span className="text-muted-foreground">{icon}</span>}
       </div>
-      {sparkline && sparkline.length > 0 && (
-        <div ref={ref} className="mt-3 h-12 w-full">
-          <svg
-            viewBox={`0 0 ${width || 200} 48`}
-            className="w-full h-full text-xs"
-            fill="none"
-          >
-            <polyline
-              points={sparklinePath}
-              fill="none"
-              stroke="hsl(var(--color-primary))"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
+      <p className="tabular text-[28px] font-semibold leading-none tracking-tightish">{value}</p>
+      {points && (
+        <svg viewBox="0 0 100 48" preserveAspectRatio="none" className="h-10 w-full text-primary" fill="none" aria-hidden>
+          <polyline points={points} stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+        </svg>
       )}
-      {subtitle && <p className="text-xs text-muted-foreground truncate mt-2">{subtitle}</p>}
+      {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
     </Card>
   );
 }
 
-// NEW: EmptyState with illustration
 export function EmptyState({
   title,
   description,
@@ -411,23 +350,12 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <Card className={cn(className, "text-center py-12")}>
-      {illustration && (
-        <img
-          src={illustration}
-          alt=""
-          className="mx-auto h-24 w-24 opacity-50 mb-4"
-        />
-      )}
-      <h3 className="text-xl font-semibold mb-2">{title}</h3>
-      {description && <p className="text-muted-foreground mb-6">{description}</p>}
+    <Card className={cn("py-12 text-center", className)}>
+      {illustration && <img src={illustration} alt="" className="mx-auto mb-4 h-24 w-24 opacity-50" />}
+      <h3 className="mb-1 text-base font-semibold">{title}</h3>
+      {description && <p className="mx-auto mb-6 max-w-sm text-sm text-muted-foreground">{description}</p>}
       {action && (
-        <Button
-          variant="outline"
-          size="sm"
-          className="mx-auto"
-          onClick={action.onClick}
-        >
+        <Button variant="outline" size="sm" className="mx-auto" onClick={action.onClick}>
           {action.label}
         </Button>
       )}
@@ -435,7 +363,6 @@ export function EmptyState({
   );
 }
 
-// NEW: Drawer component
 export function Drawer({
   open,
   anchor = "left",
@@ -449,49 +376,35 @@ export function Drawer({
 }) {
   if (!open) return null;
   return (
-    <div
-      className="fixed inset-0 z-40 flex"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div className="relative flex w-full max-w-xs items-center">
-        <div
-          className="fixed inset-0 bg-black/50 transition-opacity"
-          onClick={onClose}
-        />
-        <div
-          className={cn(
-            "relative ml-auto flex h-full w-full flex-col rounded-l-lg border bg-card p-4 shadow-xl",
-            "transition-transform duration-300 ease-out",
-            anchor === "left" && "rounded-l-lg rounded-r-none",
-          )}
-        >
-          {children}
-        </div>
+    <div className="fixed inset-0 z-40 flex" role="dialog" aria-modal="true">
+      <div className="fixed inset-0 bg-black/60 animate-in fade-in-0" onClick={onClose} />
+      <div
+        className={cn(
+          "relative flex h-full w-full max-w-xs flex-col border bg-sidebar p-4 shadow-lg",
+          anchor === "left" ? "mr-auto animate-in slide-in-from-left" : "ml-auto animate-in slide-in-from-right",
+        )}
+      >
+        {children}
       </div>
     </div>
   );
 }
 
-// NEW: Tabs component
 type Tab = { id: string; label: string; content: React.ReactNode };
-export function Tabs({ tabs, defaultValue, onChange }: {
-  tabs: Tab[];
-  defaultValue?: string;
-  onChange?: (id: string) => void;
-}) {
+export function Tabs({ tabs, defaultValue, onChange }: { tabs: Tab[]; defaultValue?: string; onChange?: (id: string) => void }) {
   const [active, setActive] = React.useState(defaultValue ?? tabs[0]?.id ?? "");
   return (
     <div>
-      <div className="mb-4 flex border-b border-border">
+      <div className="mb-4 flex gap-4 border-b" role="tablist">
         {tabs.map((tab) => (
           <button
             key={tab.id}
+            role="tab"
+            aria-selected={active === tab.id}
             className={cn(
-              "flex-1 px-4 py-2 text-sm font-medium transition-colors",
-              "border-b-2",
+              "-mb-px border-b-2 px-1 pb-2.5 pt-1 text-sm font-medium transition-colors",
               active === tab.id
-                ? "border-primary text-primary"
+                ? "border-primary text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground",
             )}
             onClick={() => {
@@ -508,7 +421,6 @@ export function Tabs({ tabs, defaultValue, onChange }: {
   );
 }
 
-// NEW: Switch component
 export function Switch({
   checked,
   onCheckedChange,
@@ -527,25 +439,23 @@ export function Switch({
       aria-checked={checked}
       disabled={disabled}
       className={cn(
-        "relative inline-flex h-6 w-11 items-center rounded-full border transition-colors",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-        checked ? "border-primary bg-primary" : "border-muted bg-background",
-        disabled && "opacity-50 cursor-not-allowed",
+        "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-150",
+        checked ? "bg-primary" : "bg-input",
+        disabled && "cursor-not-allowed opacity-50",
         className,
       )}
       onClick={() => !disabled && onCheckedChange(!checked)}
     >
       <span
         className={cn(
-          "inline-block h-5 w-5 transform rounded-full transition-transform duration-150 ease-out",
-          checked ? "translate-x-5 bg-primary-foreground" : "translate-x-1 bg-background",
+          "inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-150 ease-out",
+          checked ? "translate-x-[18px]" : "translate-x-0.5",
         )}
       />
     </button>
   );
 }
 
-// NEW: SegmentedControl component
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -557,46 +467,24 @@ export function SegmentedControl<T extends string>({
   onChange: (value: T) => void;
   disabled?: boolean;
 }) {
-  const [highlightPos, setHighlightPos] = React.useState({ left: 0, width: 0 });
-  const containerRef = React.useRef<HTMLDivElement>(null);
-  const buttonRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
-
-  React.useEffect(() => {
-    const activeIndex = options.findIndex((o) => o.value === value);
-    const activeButton = buttonRefs.current[activeIndex];
-    if (activeButton && containerRef.current) {
-      const containerRect = containerRef.current.getBoundingClientRect();
-      const buttonRect = activeButton.getBoundingClientRect();
-      setHighlightPos({
-        left: buttonRect.left - containerRect.left,
-        width: buttonRect.width,
-      });
-    }
-  }, [value, options]);
-
   return (
     <div
-      ref={containerRef}
-      className={cn(
-        "inline-flex items-center gap-1 rounded-md bg-muted p-1",
-        disabled && "opacity-50",
-      )}
+      role="radiogroup"
+      className={cn("inline-flex items-center gap-0.5 rounded-md border bg-muted/60 p-0.5", disabled && "opacity-50")}
     >
-      <div
-        className="absolute top-0 bottom-0 rounded-md bg-primary text-primary-foreground transition-transform duration-150 ease-out"
-        style={{ left: `${highlightPos.left}px`, width: `${highlightPos.width}px` }}
-      />
-      {options.map((option, index) => (
+      {options.map((option) => (
         <button
           key={option.value}
-          ref={(el) => { buttonRefs.current[index] = el; }}
           type="button"
+          role="radio"
+          aria-checked={value === option.value}
           disabled={disabled}
           className={cn(
-            "relative z-10 w-full px-4 py-1.5 text-sm font-medium rounded-md",
-            "transition-colors duration-150",
+            "rounded-[6px] px-3 py-1 text-sm font-medium transition-colors duration-150",
             disabled && "cursor-not-allowed",
-            value === option.value ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+            value === option.value
+              ? "bg-card text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground",
           )}
           onClick={() => !disabled && onChange(option.value)}
         >
@@ -607,7 +495,6 @@ export function SegmentedControl<T extends string>({
   );
 }
 
-// NEW: Card with depth and border
 export function CardDepth({
   depth = "md",
   className,
@@ -617,42 +504,12 @@ export function CardDepth({
   className?: string;
   children: React.ReactNode;
 }) {
-  const shadows = {
-    sm: "shadow-sm",
-    md: "shadow-md",
-    lg: "shadow-lg",
-  };
-  return (
-    <div
-      className={cn(
-        "rounded-lg border bg-card",
-        shadows[depth],
-        "transition-all duration-150 ease-out hover:shadow-lg",
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
+  const shadows = { sm: "shadow-sm", md: "shadow-md", lg: "shadow-lg" };
+  return <div className={cn("rounded-lg border bg-card", shadows[depth], className)}>{children}</div>;
 }
 
-// NEW: BorderFine component
-export function BorderFine({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
+export function BorderFine({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
-    <div
-      className={cn(
-        "border border-border/50",
-        "hover:border-border transition-colors duration-150",
-        className,
-      )}
-    >
-      {children}
-    </div>
+    <div className={cn("border border-border/60 transition-colors duration-150 hover:border-border", className)}>{children}</div>
   );
 }

@@ -11,18 +11,47 @@ import {
   type VaultStatus,
 } from "@/lib/api";
 import { passphraseScore } from "@/lib/utils";
-import { Alert, Badge, Button, Card, Field, Input, Select, Spinner } from "@/components/ui";
+import { Alert, Badge, Button, Field, Input, Select, Spinner } from "@/components/ui";
+import { Boxes, Check, ShieldCheck, TriangleAlert } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-const STEPS = ["Profil", "Sécurité", "GitHub", "Dépôt de sync", "Clé de licences"];
+const STEPS: { label: string; hint: string }[] = [
+  { label: "Profil", hint: "Nom et phrase secrète" },
+  { label: "Sécurité", hint: "2FA et PIN" },
+  { label: "GitHub", hint: "Connexion obligatoire" },
+  { label: "Dépôt de sync", hint: "Sauvegarde chiffrée" },
+  { label: "Clé de licences", hint: "Signature des licences" },
+];
 
 export function Stepper({ step }: { step: number }) {
   return (
-    <ol className="mb-6 flex flex-wrap gap-2 text-sm">
-      {STEPS.map((s, i) => (
-        <li key={s} className={i === step ? "font-semibold text-primary" : i < step ? "text-success" : "text-muted-foreground"}>
-          {i < step ? "✓" : i === step ? "●" : "○"} {s}
-        </li>
-      ))}
+    <ol aria-label="Étapes de configuration" className="flex flex-col gap-1">
+      {STEPS.map((s, i) => {
+        const done = i < step;
+        const current = i === step;
+        return (
+          <li
+            key={s.label}
+            aria-current={current ? "step" : undefined}
+            className={cn("flex items-center gap-3 rounded-lg px-3 py-2.5", current ? "bg-muted" : "text-muted-foreground")}
+          >
+            <span
+              className={cn(
+                "grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold",
+                current && "bg-primary text-primary-foreground",
+                done && "bg-success/15 text-success",
+                !current && !done && "border border-input",
+              )}
+            >
+              {done ? <Check className="h-3.5 w-3.5" /> : i + 1}
+            </span>
+            <span className="flex flex-col leading-tight">
+              <span className={cn(current && "font-medium text-foreground")}>{s.label}</span>
+              {current && <span className="text-xs text-muted-foreground">{s.hint}</span>}
+            </span>
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -31,17 +60,40 @@ export function Onboarding({ initialStep, onDone }: { initialStep: number; onDon
   const [step, setStep] = React.useState(initialStep);
   const next = () => setStep((s) => s + 1);
   return (
-    <div className="mx-auto max-w-2xl p-4 sm:p-8">
-      <h1 className="mb-2 text-2xl font-bold">Bienvenue dans Control Center</h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        Votre appareil est le serveur : tout est chiffré localement. GitHub est le seul service externe requis.
-      </p>
-      <Stepper step={step} />
-      {step === 0 && <ProfileStep onNext={next} />}
-      {step === 1 && <SecurityStep onNext={next} />}
-      {step === 2 && <GithubStep onNext={next} />}
-      {step === 3 && <SyncRepoStep onNext={next} />}
-      {step === 4 && <LicenseKeyStep onNext={onDone} />}
+    <div className="flex min-h-screen flex-col md:flex-row">
+      <section className="flex flex-col gap-10 border-b bg-sidebar px-6 py-8 md:w-[42%] md:max-w-[560px] md:border-b-0 md:border-r md:px-12 md:py-12">
+        <div className="flex items-center gap-2.5">
+          <div className="grid h-[30px] w-[30px] place-items-center rounded-md bg-primary text-primary-foreground">
+            <Boxes className="h-4 w-4" />
+          </div>
+          <span className="text-[15px] font-semibold">Control Center</span>
+        </div>
+        <div className="max-w-[420px] space-y-3.5">
+          <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.03em] md:text-[34px]">Votre appareil est le serveur.</h1>
+          <p className="text-[15px] leading-relaxed text-muted-foreground">
+            Tout est chiffré localement. GitHub est le seul service externe requis.
+          </p>
+        </div>
+        <div className="hidden max-w-[360px] md:block">
+          <Stepper step={step} />
+        </div>
+        <div className="mt-auto hidden max-w-[380px] items-start gap-2.5 rounded-lg border p-3.5 text-[13px] leading-relaxed text-muted-foreground md:flex">
+          <ShieldCheck className="mt-0.5 h-[18px] w-[18px] shrink-0 text-success" />
+          <span>Base chiffrée avec Argon2id et SQLCipher. Aucune donnée ne quitte cet appareil sans votre accord.</span>
+        </div>
+      </section>
+      <section className="flex flex-1 justify-center px-6 py-8 md:items-center md:px-8 md:py-12">
+        <div className="w-full max-w-[460px] space-y-2">
+          <p className="text-xs font-medium uppercase tracking-[0.04em] text-primary">
+            Étape {Math.min(step, STEPS.length - 1) + 1} sur {STEPS.length}
+          </p>
+          {step === 0 && <ProfileStep onNext={next} />}
+          {step === 1 && <SecurityStep onNext={next} />}
+          {step === 2 && <GithubStep onNext={next} />}
+          {step === 3 && <SyncRepoStep onNext={next} />}
+          {step === 4 && <LicenseKeyStep onNext={onDone} />}
+        </div>
+      </section>
     </div>
   );
 }
@@ -72,31 +124,49 @@ function ProfileStep({ onNext }: { onNext: () => void }) {
     }
   }
 
+  const meter = ["bg-destructive", "bg-destructive", "bg-warning", "bg-success", "bg-success"][score];
+  const labelTone = ["text-destructive", "text-destructive", "text-warning", "text-success", "text-success"][score];
+
   return (
-    <Card>
-      <form onSubmit={submit} className="space-y-4">
-        <h2 className="text-lg font-semibold">Étape 1 — Votre profil local</h2>
-        <Field label="Nom affiché">
-          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
+    <form onSubmit={submit} className="space-y-5">
+      <div className="space-y-1.5">
+        <h2 className="text-2xl font-semibold">Créez votre profil local</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Cette phrase secrète déverrouille votre coffre. Elle n'est stockée nulle part.
+        </p>
+      </div>
+      <Field label="Nom affiché">
+        <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required autoFocus className="h-11" />
+      </Field>
+      <div className="space-y-1.5">
+        <Field label="Phrase secrète maîtresse">
+          <Input type="password" value={pass} onChange={(e) => setPass(e.target.value)} required className="h-11" />
         </Field>
-        <Field label="Phrase secrète maîtresse" hint="12 caractères minimum ; une phrase de 4 à 6 mots est idéale.">
-          <Input type="password" value={pass} onChange={(e) => setPass(e.target.value)} required />
-        </Field>
-        <div className="h-2 w-full overflow-hidden rounded bg-muted" aria-label={`Force : ${labels[score]}`}>
-          <div className="h-full bg-primary transition-all" style={{ width: `${(score / 4) * 100}%` }} />
+        <div className="grid grid-cols-4 gap-1 pt-1" role="meter" aria-valuemin={0} aria-valuemax={4} aria-valuenow={score} aria-label={`Force : ${labels[score]}`}>
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className={cn("h-1 rounded-full transition-colors", pass && i <= Math.max(score, 1) ? meter : "bg-muted")} />
+          ))}
         </div>
-        <p className="text-xs text-muted-foreground">Force : {labels[score]}</p>
-        <Field label="Confirmer">
-          <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
-        </Field>
-        <Alert tone="warning">
-          Elle chiffre toute la base (Argon2id + SQLCipher). Elle n'est stockée nulle part : si vous l'oubliez, vos
-          données sont irrécupérables.
-        </Alert>
-        {err && <Alert tone="destructive">{err}</Alert>}
-        <Button type="submit" disabled={busy}>{busy ? <Spinner /> : null} Créer mon coffre</Button>
-      </form>
-    </Card>
+        <p className="text-xs text-muted-foreground">
+          Force : <span className={cn("font-medium", pass ? labelTone : "")}>{labels[score]}</span> · 12 caractères minimum, une
+          phrase de 4 à 6 mots est idéale.
+        </p>
+      </div>
+      <Field label="Confirmer la phrase secrète">
+        <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required placeholder="Saisissez-la à nouveau" className="h-11" />
+      </Field>
+      <div role="note" className="flex gap-2.5 rounded-md border border-warning/25 bg-warning/10 px-3.5 py-3 text-[13px] leading-relaxed text-warning">
+        <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+        <span>
+          Elle chiffre toute la base (Argon2id + SQLCipher). Si vous l'oubliez, vos données sont irrécupérables : notez-la en
+          lieu sûr.
+        </span>
+      </div>
+      {err && <Alert tone="destructive">{err}</Alert>}
+      <Button type="submit" size="lg" className="w-full" disabled={busy}>
+        {busy ? <Spinner /> : null} Créer mon coffre
+      </Button>
+    </form>
   );
 }
 
@@ -143,8 +213,8 @@ function SecurityStep({ onNext }: { onNext: () => void }) {
   }
 
   return (
-    <Card className="space-y-5">
-      <h2 className="text-lg font-semibold">Étape 2 — Double authentification et PIN</h2>
+    <div className="space-y-5">
+      <h2 className="text-2xl font-semibold">Double authentification et PIN</h2>
       <section className="space-y-3">
         <h3 className="font-medium">2FA TOTP (recommandée)</h3>
         {totpDone ? (
@@ -180,7 +250,7 @@ function SecurityStep({ onNext }: { onNext: () => void }) {
       </section>
       {err && <Alert tone="destructive">{err}</Alert>}
       <Button onClick={onNext}>Continuer</Button>
-    </Card>
+    </div>
   );
 }
 
@@ -241,8 +311,8 @@ export function GithubStep({ onNext }: { onNext: () => void }) {
   }
 
   return (
-    <Card className="space-y-4">
-      <h2 className="text-lg font-semibold">Étape 3 — Connexion GitHub (obligatoire)</h2>
+    <div className="space-y-4">
+      <h2 className="text-2xl font-semibold">Connexion GitHub (obligatoire)</h2>
       <p className="text-sm text-muted-foreground">GitHub sert à la distribution, aux mises à jour, à la synchronisation chiffrée et au suivi de vos dépôts.</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -310,7 +380,7 @@ export function GithubStep({ onNext }: { onNext: () => void }) {
       )}
       {err && <Alert tone="destructive">{err}</Alert>}
       <Button onClick={onNext} disabled={!report?.ok}>Continuer</Button>
-    </Card>
+    </div>
   );
 }
 
@@ -336,8 +406,8 @@ export function SyncRepoStep({ onNext }: { onNext: () => void }) {
   }
 
   return (
-    <Card className="space-y-4">
-      <h2 className="text-lg font-semibold">Étape 4 — Dépôt privé de synchronisation</h2>
+    <div className="space-y-4">
+      <h2 className="text-2xl font-semibold">Dépôt privé de synchronisation</h2>
       <p className="text-sm text-muted-foreground">Il ne contiendra que des données chiffrées (XChaCha20-Poly1305) : GitHub ne peut pas les lire.</p>
       <Select value={choice} onChange={(e) => setChoice(e.target.value)}>
         <option value="__new__">Créer un nouveau dépôt privé</option>
@@ -353,7 +423,7 @@ export function SyncRepoStep({ onNext }: { onNext: () => void }) {
       {done ? <Alert tone="success">Dépôt {done.full_name} configuré.</Alert> : <Button onClick={submit}>Valider</Button>}
       {err && <Alert tone="destructive">{err}</Alert>}
       <Button variant={done ? "default" : "ghost"} onClick={onNext}>{done ? "Continuer" : "Passer (configurer plus tard)"}</Button>
-    </Card>
+    </div>
   );
 }
 
@@ -371,8 +441,8 @@ export function LicenseKeyStep({ onNext }: { onNext: () => void }) {
   }
 
   return (
-    <Card className="space-y-4">
-      <h2 className="text-lg font-semibold">Étape 5 — Clé de signature des licences</h2>
+    <div className="space-y-4">
+      <h2 className="text-2xl font-semibold">Clé de signature des licences</h2>
       <p className="text-sm text-muted-foreground">
         Paire Ed25519 : la clé privée reste dans le trousseau de cet appareil ; la clé publique sera intégrée à vos applis clientes.
         Une sauvegarde chiffrée est proposée dans Paramètres → Licences.
@@ -380,6 +450,6 @@ export function LicenseKeyStep({ onNext }: { onNext: () => void }) {
       {kid ? <Alert tone="success">Clé créée : <code className="break-all">{kid}</code></Alert> : <Button onClick={generate}>Générer la paire Ed25519</Button>}
       {err && <Alert tone="destructive">{err}</Alert>}
       <Button variant={kid ? "default" : "ghost"} onClick={onNext}>{kid ? "Terminer" : "Passer"}</Button>
-    </Card>
+    </div>
   );
 }
