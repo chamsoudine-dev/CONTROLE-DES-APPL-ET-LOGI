@@ -123,7 +123,7 @@ jobs:
           else
             echo "::warning::Secrets Apple absents : application macOS non signée (Gatekeeper affichera un avertissement)."
           fi
-      - uses: tauri-apps/tauri-action@v0
+      - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
           # Mises à jour (minisign)
