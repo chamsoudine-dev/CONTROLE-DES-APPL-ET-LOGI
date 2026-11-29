@@ -99,19 +99,37 @@ jobs:
           else
             echo "::warning::TAURI_UPDATER_PUBKEY / TAURI_SIGNING_PRIVATE_KEY absents : pas d'artefacts de mise à jour (les mises à jour resteront refusées, ce qui est sûr)."
           fi
-      - uses: tauri-apps/tauri-action@v0
+      - name: Signature macOS (seulement si les secrets Apple existent)
+        if: runner.os == 'macOS'
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-          # Mises à jour (minisign)
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          # Signature de code macOS + notarisation (optionnel, voir docs/distribution.md)
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # Tauri tente d'importer le certificat dès que APPLE_CERTIFICATE est DÉFINIE, même vide :
+          # on ne l'exporte donc que si le secret est réellement renseigné.
+          if [ -n "$APPLE_CERTIFICATE" ] && [ -n "$APPLE_CERTIFICATE_PASSWORD" ]; then
+            for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+              val="${!v}"
+              [ -n "$val" ] || continue
+              echo "::add-mask::$val"
+              { echo "$v<<__EOF__"; echo "$val"; echo "__EOF__"; } >> "$GITHUB_ENV"
+            done
+            echo "Signature macOS : activée"
+          else
+            echo "::warning::Secrets Apple absents : application macOS non signée (Gatekeeper affichera un avertissement)."
+          fi
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # Mises à jour (minisign)
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # Signature macOS : variables APPLE_* exportées par l'étape précédente, seulement si les secrets existent
         with:
           projectPath: app
           releaseId: ${{ needs.create-release.outputs.release_id }}
@@ -132,6 +150,9 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: android-actions/setup-android@v3
+        with:
+          # Le paquet par défaut « tools » n'existe plus dans le SDK : sdkmanager échouait.
+          packages: platform-tools
       - run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.0.12077973"
       - uses: dtolnay/rust-toolchain@stable
         with:
