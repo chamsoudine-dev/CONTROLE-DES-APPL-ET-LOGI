@@ -22,6 +22,7 @@ kill %1
 INNER
 BIN="$ROOT/target/debug/control-center" SHOT="$HOME_DIR/after-setup.png" HOME="$HOME_DIR" \
   XDG_DATA_HOME="$HOME_DIR/data" timeout 90 xvfb-run -a -s "-screen 0 1280x820x24" bash "$HOME_DIR/run.sh" >/dev/null 2>&1 || true
+cp "$HOME_DIR/after-setup.png" "$ROOT/e2e-after-setup.png" 2>/dev/null || true
 DB="$HOME_DIR/data/dev.chamsoudine.controlcenter/control-center.db"
 test -f "$HOME_DIR/data/dev.chamsoudine.controlcenter/vault.json" || { echo "ÉCHEC : vault.json absent"; exit 1; }
 test -f "$DB" || { echo "ÉCHEC : base absente"; exit 1; }

@@ -80,6 +80,13 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - run: cd app && npm ci
       - run: bash scripts/e2e-first-launch.sh
+      - name: Capture d'écran E2E (en cas d'échec)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-capture
+          path: e2e-after-setup.png
+          if-no-files-found: warn
 
   sdk-ts:
     name: SDK TypeScript
