@@ -18,3 +18,13 @@ app/src-tauri/gen/schemas
 sdk/ts/node_modules
 sdk/ts/dist
 *.tsbuildinfo
+
+# Clés et keystores
+*.key
+*.pem
+*.p12
+*.keystore
+*.jks
+keystore/
+*.minisign
+*.pem.pub
