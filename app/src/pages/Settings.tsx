@@ -1,7 +1,7 @@
 // Paramètres : sécurité, GitHub, licences, journal d'audit.
 import * as React from "react";
 import { Search } from "lucide-react";
-import { call, errorMessage, type AuditEntry, type Profile, type TotpSetup, type VaultStatus, type AuditFilter } from "@/lib/api";
+import { call, errorMessage, type AuditEntry, type Profile, type TotpSetup, type VaultStatus, type AuditFilter, type AppVersion } from "@/lib/api";
 import { Alert, Badge, Button, Card, CardTitle, Field, Input, Select, Textarea, Skeleton } from "@/components/ui";
 import { useReauth } from "@/components/Reauth";
 import { GithubStep } from "./Onboarding";
@@ -10,12 +10,14 @@ import { UpdateCard } from "@/components/UpdateCard";
 export function Settings({ onChanged }: { onChanged: () => void }) {
   const [profile, setProfile] = React.useState<Profile | null>(null);
   const [status, setStatus] = React.useState<VaultStatus | null>(null);
+  const [version, setVersion] = React.useState<AppVersion>("—");
   const [msg, setMsg] = React.useState<{ tone: "success" | "destructive"; text: string } | null>(null);
   const reauth = useReauth();
 
   const load = React.useCallback(async () => {
     setProfile(await call<Profile>("profile_get"));
     setStatus(await call<VaultStatus>("vault_status"));
+    setVersion(await call<string>("app_version"));
   }, []);
   React.useEffect(() => {
     load().catch(() => undefined);
@@ -36,7 +38,7 @@ export function Settings({ onChanged }: { onChanged: () => void }) {
   if (!profile || !status) return null;
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Paramètres</h1>
+      <h1 className="text-2xl font-bold">Paramètres <span className="text-sm text-muted-foreground">(v{version})</span></h1>
       {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
       <SecurityCard profile={profile} status={status} act={act} />
       <PassphraseCard act={act} />

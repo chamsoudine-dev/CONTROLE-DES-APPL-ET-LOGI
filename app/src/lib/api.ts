@@ -382,3 +382,6 @@ export interface RevocationInfo {
   list_url: string | null;
   public_keys: string[];
 }
+
+// ---------- Phase 2.2 - Dashboard & Settings ----------
+export type AppVersion = string;

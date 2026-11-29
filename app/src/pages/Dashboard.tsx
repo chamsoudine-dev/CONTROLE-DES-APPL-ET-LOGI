@@ -10,9 +10,11 @@ import {
   type PollSummary,
   type RateState,
   type RepoEvent,
+  type License,
 } from "@/lib/api";
 import { timeAgo } from "@/lib/utils";
 import { Alert, Badge, Button, Card, CardTitle, Empty, Spinner } from "@/components/ui";
+import { DashboardKPIs } from "@/components/DashboardKPI";
 import type { PageProps } from "./registry";
 
 export function DashboardPage({ nav }: PageProps) {
@@ -23,6 +25,10 @@ export function DashboardPage({ nav }: PageProps) {
   const [polling, setPolling] = React.useState(false);
   const [msg, setMsg] = React.useState("");
 
+  // KPI states
+  const [appsOnline, setAppsOnline] = React.useState(0);
+  const [licensesExpiring, setLicensesExpiring] = React.useState(0);
+
   const load = React.useCallback(async () => {
     setApps(await call<App[]>("apps_list"));
     setAlerts(await call<AlertItem[]>("alerts_list"));
@@ -30,11 +36,47 @@ export function DashboardPage({ nav }: PageProps) {
     setRate(await call<RateState | null>("github_rate"));
   }, []);
 
+  // Chargement des KPI
+  const loadKPIs = React.useCallback(async () => {
+    try {
+      const [appsList, licenses] = await Promise.all([
+        call<App[]>("apps_list"),
+        call<License[]>("licenses_list"),
+      ]);
+
+      // Compter apps en ligne
+      let online = 0;
+      for (const app of appsList) {
+        try {
+          const status = await call<AppStatus>("app_status", { appId: app.id });
+          if (status?.online === true) online++;
+        } catch {
+          // ignorer
+        }
+      }
+      setAppsOnline(online);
+
+      // Compter licences expirées dans les 30 prochains jours
+      const now = new Date();
+      const thirtyDays = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+      const expiring = licenses.filter(l =>
+        l.expires_at && new Date(l.expires_at) <= thirtyDays && l.status === "active"
+      ).length;
+      setLicensesExpiring(expiring);
+    } catch {
+      // ignorer les erreurs silencieusement
+    }
+  }, []);
+
   React.useEffect(() => {
     load().catch((e) => setMsg(errorMessage(e)));
-    const t = setInterval(() => load().catch(() => undefined), 60_000);
+    loadKPIs().catch(() => undefined);
+    const t = setInterval(() => {
+      load().catch(() => undefined);
+      loadKPIs().catch(() => undefined);
+    }, 60_000);
     return () => clearInterval(t);
-  }, [load]);
+  }, [load, loadKPIs]);
 
   async function pollNow() {
     setPolling(true);
@@ -43,6 +85,7 @@ export function DashboardPage({ nav }: PageProps) {
       const s = await call<PollSummary>("tracking_poll_now");
       setMsg(`${s.repos} dépôt(s), ${s.requests} requête(s) dont ${s.not_modified} non modifiée(s) (304, sans quota), ${s.new_events} nouvel(s) événement(s).${s.errors.length ? " Erreurs : " + s.errors.join(" ; ") : ""}`);
       await load();
+      await loadKPIs();
     } catch (e) {
       setMsg(errorMessage(e));
     } finally {
@@ -66,6 +109,16 @@ export function DashboardPage({ nav }: PageProps) {
       </div>
 
       {msg && <Alert tone="muted">{msg}</Alert>}
+
+      {/* Bandeau KPI */}
+      <DashboardKPIs
+        appsOnline={appsOnline}
+        appsOffline={apps.length - appsOnline}
+        alertsCount={alerts.length}
+        githubRateRemaining={rate?.remaining ?? 0}
+        githubRateLimit={rate?.limit ?? 5000}
+        licensesExpiring={licensesExpiring}
+      />
 
       {alerts.length > 0 && (
         <Card>
