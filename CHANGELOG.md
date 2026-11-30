@@ -2,6 +2,23 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
+## [2.2.1] — 2026-11-30
+
+### Corrigé
+- Interface affichée sans style depuis la v2 : Tailwind pointait vers des variables CSS définies dans un fichier jamais chargé. Couleurs, espacements et opacités (`bg-success/10`…) fonctionnent de nouveau.
+- Le thème choisi dans Paramètres (clair, sombre, système) s'applique dès le démarrage, et suit le système en mode « Système ».
+- Sécurité : passage à `ed25519-dalek` 3 (`curve25519-dalek` 5.1), qui corrige RUSTSEC-2026-0620.
+
+### Design « Graphite » (v3)
+- Palette sombre par défaut et thème clair, une seule couleur d'accent, bordures fines.
+- Barre latérale avec Notifications et Médias, barre du haut avec recherche rapide (Ctrl K), indicateur du coffre et profil.
+- Tableau de bord : indicateurs avec jauge de quota, tableau des applications, activité récente ; un seul appel de statut par appli.
+- Écran verrouillé et premier lancement (mise en page en deux parties) repensés.
+
+### CI
+- Test E2E du premier lancement au clavier, attente réelle de l'ouverture de la fenêtre, journaux en cas d'échec.
+- `cargo-audit` autorisé à publier son rapport.
+
 ## [2.2.0] — 2026-11-29
 
 ### Phase 1 — Design "Premium Ultra"
