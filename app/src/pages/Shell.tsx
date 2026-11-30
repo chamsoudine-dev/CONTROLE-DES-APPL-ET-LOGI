@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { call, type Profile } from "@/lib/api";
 import { Alert, Button } from "@/components/ui";
+import { UpdateBanner } from "@/components/UpdateBanner";
 import { cn } from "@/lib/utils";
 import { Settings } from "./Settings";
 import { pages, type PageId } from "./registry";
@@ -118,6 +119,7 @@ export function Shell({ profile, onLock, onChanged }: { profile: Profile | null;
 
         <main className="flex-1 pb-24 md:pb-12">
           <div className="mx-auto w-full max-w-[1180px] px-4 pt-6 sm:px-8 sm:pt-7">
+            <UpdateBanner />
             {integrity?.compromised && (
               <div className="mb-5">
                 <Alert tone="destructive">

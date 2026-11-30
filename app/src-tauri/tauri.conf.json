@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Control Center",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "identifier": "dev.chamsoudine.controlcenter",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -64,7 +64,7 @@
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://github.com/chamsoudine-dev/Logiciel-/releases/latest/download/latest.json"
+        "https://github.com/chamsoudine-dev/CONTROLE-DES-APPL-ET-LOGI/releases/latest/download/latest.json"
       ],
       "pubkey": "",
       "requireSignedVersion": true,

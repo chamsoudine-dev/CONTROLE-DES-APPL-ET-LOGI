@@ -2,6 +2,14 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
+## [2.2.2] — 2026-11-30
+
+### Mises à jour
+- L'application cherche ses mises à jour dans le bon dépôt (`chamsoudine-dev/CONTROLE-DES-APPL-ET-LOGI`).
+- Paramètres → Mises à jour : bouton « Rechercher une mise à jour », notes de version et installation en un clic.
+- Recherche automatique au démarrage (désactivable) : un bandeau propose la nouvelle version ; rien n'est installé sans accord.
+- Les versions 2.2.1 et antérieures ne peuvent pas se mettre à jour seules : installez la 2.2.2 une fois à la main.
+
 ## [2.2.1] — 2026-11-30
 
 ### Corrigé

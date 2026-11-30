@@ -28,6 +28,8 @@ import { GithubStep } from "./Onboarding";
 import { SettingsSearch } from "@/components/SettingsSearch";
 import { cn } from "@/lib/utils";
 import { getTheme, setTheme as saveTheme, type ThemeChoice } from "@/lib/theme";
+import { getAutoCheck, setAutoCheck } from "@/lib/updates";
+import { UpdateCard } from "@/components/UpdateCard";
 
 export function Settings({ onChanged }: { onChanged: () => void }) {
   const [profile, setProfile] = React.useState<Profile | null>(null);
@@ -678,48 +680,36 @@ function BackupsSettings() {
 // ============================================================================
 
 function UpdatesSettings() {
+  const [auto, setAuto] = React.useState(getAutoCheck);
   return (
     <div className="space-y-4">
-      <div className="space-y-3">
-        <h3 className="font-medium">Mises à jour automatiques</h3>
-        <Field label="Vérifier automatiquement">
-          <Switch checked={true} onCheckedChange={() => {}} />
-        </Field>
-        <Field label="Installer automatiquement">
-          <Switch checked={false} onCheckedChange={() => {}} />
-          <p className="text-xs text-muted-foreground mt-1">Nécessite un redémarrage de l'application</p>
+      <UpdateCard />
+
+      <div className="space-y-3 border-t pt-4">
+        <Field label="Rechercher les mises à jour au démarrage">
+          <Switch
+            checked={auto}
+            onCheckedChange={(v) => {
+              setAuto(v);
+              setAutoCheck(v);
+            }}
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            Quand une nouvelle version est publiée, un bandeau propose de l'installer. Rien n'est installé sans votre accord.
+          </p>
         </Field>
       </div>
 
-      <div className="space-y-3 pt-4 border-t">
+      <div className="space-y-3 border-t pt-4">
         <h3 className="font-medium">Aide et diagnostic</h3>
-        <div className="rounded-md bg-muted p-4 space-y-2">
+        <div className="space-y-2 rounded-md bg-muted p-4">
           <h4 className="font-medium">Erreur « Could not fetch a valid release JSON »</h4>
           <p className="text-sm text-muted-foreground">
-            Cette erreur signifie qu'<b>aucune Release GitHub n'a été publiée</b> pour ce dépôt.
-            Le système de mise à jour vérifie les Releases GitHub (et non les tags) pour trouver
-            la dernière version signée.
+            Aucune version signée n'est encore publiée : le fichier <code>latest.json</code> est introuvable dans la
+            dernière Release GitHub. Il n'est produit que lorsque les clés de signature des mises à jour sont configurées
+            dans le dépôt (secret <code>TAURI_SIGNING_PRIVATE_KEY</code> et variable <code>TAURI_UPDATER_PUBKEY</code>).
           </p>
-          <p className="text-sm text-muted-foreground">
-            <b>Solution :</b> Publiez une Release sur GitHub (onglet Releases → « Draft a new release »)
-            avec le tag de version (ex. v2.2.0). Le workflow <code>release.yml</code> génère
-            automatiquement les artefacts signés et le fichier <code>latest.json</code>.
-          </p>
-          <p className="text-sm text-muted-foreground">
-            Si vous avez publié une Release et l'erreur persiste, vérifiez que :
-          </p>
-          <ul className="text-sm text-muted-foreground list-disc pl-5 space-y-1">
-            <li>Le tag correspond au format <code>vX.Y.Z</code></li>
-            <li>Le workflow <code>release.yml</code> s'est exécuté avec succès (onglet Actions)</li>
-            <li>La clé de signature minisign est configurée dans les secrets du dépôt</li>
-          </ul>
         </div>
-      </div>
-
-      <div className="pt-2">
-        <Button variant="outline" onClick={() => {}}>
-          Rétablir les valeurs par défaut
-        </Button>
       </div>
     </div>
   );
