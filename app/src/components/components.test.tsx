@@ -9,7 +9,6 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: (...a: unknown[]) => invoke(...
 import { PermissionMatrix } from "./PermissionMatrix";
 import { Stepper } from "@/pages/Onboarding";
 import { LockScreen } from "@/pages/LockScreen";
-import { DashboardKPIs } from "./DashboardKPI";
 import { SettingsSearch } from "./SettingsSearch";
 import { Switch, SegmentedControl } from "./ui";
 
@@ -52,44 +51,6 @@ describe("LockScreen", () => {
   it("demande le code 2FA quand nécessaire", () => {
     render(<LockScreen status={{ state: "totp_required", pin_available: false, secret_backend: "x", autolock_secs: null }} onUnlocked={() => undefined} />);
     expect(screen.getByText("Code de double authentification")).toBeTruthy();
-  });
-});
-
-describe("DashboardKPIs", () => {
-  it("affiche les 4 KPIs avec leurs icônes", () => {
-    render(
-      <DashboardKPIs
-        appsOnline={3}
-        appsOffline={1}
-        alertsCount={2}
-        githubRateRemaining={4500}
-        githubRateLimit={5000}
-        licensesExpiring={1}
-      />
-    );
-    expect(screen.getByText("Applications en ligne")).toBeTruthy();
-    expect(screen.getByText("3")).toBeTruthy();
-    expect(screen.getByText("Quota GitHub")).toBeTruthy();
-    expect(screen.getByText("4500")).toBeTruthy();
-    expect(screen.getByText("Alertes")).toBeTruthy();
-    expect(screen.getByText("2")).toBeTruthy();
-    expect(screen.getByText("Licences")).toBeTruthy();
-    expect(screen.getByText("1")).toBeTruthy();
-  });
-
-  it("affiche le ton warning pour quota bas", () => {
-    render(
-      <DashboardKPIs
-        appsOnline={3}
-        appsOffline={1}
-        alertsCount={0}
-        githubRateRemaining={100}
-        githubRateLimit={5000}
-        licensesExpiring={0}
-      />
-    );
-    // Le badge quota devrait être en warning (texte orange)
-    expect(screen.getByText("100")).toBeTruthy();
   });
 });
 

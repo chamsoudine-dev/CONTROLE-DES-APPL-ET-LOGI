@@ -4,7 +4,6 @@ import { Search, ChevronDown } from "lucide-react";
 import {
   call,
   errorMessage,
-  type AuditEntry,
   type Profile,
   type TotpSetup,
   type VaultStatus,
@@ -770,9 +769,6 @@ function NotificationsSettings() {
 function AdvancedSettings({ act }: { act: Act }) {
   const [diagnostic, setDiagnostic] = React.useState("");
   const [resetPhrase, setResetPhrase] = React.useState("");
-  const [auditSearch, setAuditSearch] = React.useState("");
-  const [auditActor, setAuditActor] = React.useState("");
-  const [auditAction, setAuditAction] = React.useState("");
 
   return (
     <div className="space-y-4">
@@ -810,18 +806,12 @@ function AdvancedSettings({ act }: { act: Act }) {
 
       <div className="space-y-3 pt-4 border-t">
         <h3 className="font-medium">Journal d'audit</h3>
-        <p className="text-sm text-muted-foreground">Recherche, filtres et export du journal chaîné SHA-256.</p>
-        <div className="space-y-2">
-          <Input placeholder="Rechercher une action..." value={auditSearch} onChange={(e) => setAuditSearch(e.target.value)} />
-          <div className="flex gap-2">
-            <Input placeholder="Acteur..." value={auditActor} onChange={(e) => setAuditActor(e.target.value)} />
-            <Input placeholder="Type d'action..." value={auditAction} onChange={(e) => setAuditAction(e.target.value)} />
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={async () => { const entries = await call<AuditEntry[]>("audit_list", { action: auditSearch, actor: auditActor, limit: 10000 }); download("audit-export.json", JSON.stringify(entries, null, 2)); }}>Exporter JSON</Button>
-            <Button variant="outline" onClick={async () => { const r = await call<{ entries: number }>("audit_verify"); alert(r.entries + " entrées - chaîne " + (r.entries > 0 ? "intègre" : "corrompue")); }}>Vérifier la chaîne</Button>
-          </div>
-        </div>
+        <p className="text-sm text-muted-foreground">
+          Le journal complet (vérification de la chaîne SHA-256, statistiques, détection d'anomalies, recherche et export CSV/JSON) a sa propre page.
+        </p>
+        <Button variant="outline" onClick={() => window.dispatchEvent(new CustomEvent("cc:navigate", { detail: "audit" }))}>
+          Ouvrir le journal d'audit
+        </Button>
       </div>
 
       <div className="pt-2">
@@ -831,15 +821,6 @@ function AdvancedSettings({ act }: { act: Act }) {
       </div>
     </div>
   );
-}
-
-function download(name: string, content: string) {
-  const url = URL.createObjectURL(new Blob([content], { type: "application/json" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
 }
 
 // ============================================================================

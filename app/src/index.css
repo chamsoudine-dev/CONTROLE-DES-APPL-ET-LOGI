@@ -2,8 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Thème « Graphite » (v3), inspiré de Linear, Vercel et Stripe.
-   Une seule couleur d'accent (indigo), des bordures fines plutôt que des ombres,
+/* Thème « Graphite bleu-gris » (v3.1), inspiré de Linear, Vercel et Stripe.
+   Neutres et accent bleu-gris (ardoise), des bordures fines plutôt que des ombres,
    et des couleurs d'état à rôle fixe : vert = en ligne, ambre = alerte, rouge = hors ligne.
    Valeurs au format « teinte saturation luminosité » pour Tailwind (hsl(var(--x) / alpha)). */
 @layer base {
@@ -11,16 +11,16 @@
   :root,
   :root[data-theme="light"] {
     color-scheme: light;
-    --background: 240 14% 99%;
-    --foreground: 225 17% 9%;
-    --sidebar: 220 18% 97%;
+    --background: 216 29% 97%;
+    --foreground: 211 32% 13%;
+    --sidebar: 210 27% 94%;
     --card: 0 0% 100%;
-    --card-foreground: 225 17% 9%;
-    --muted: 216 17% 94%;
-    --muted-foreground: 223 10% 41%;
-    --border: 223 15% 91%;
-    --input: 222 14% 85%;
-    --primary: 242 75% 61%;
+    --card-foreground: 211 32% 13%;
+    --muted: 213 30% 93%;
+    --muted-foreground: 215 15% 40%;
+    --border: 212 25% 88%;
+    --input: 213 22% 82%;
+    --primary: 212 34% 36%;
     --primary-foreground: 0 0% 100%;
     --destructive: 356 68% 53%;
     --destructive-foreground: 0 0% 100%;
@@ -34,46 +34,46 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
-      --background: 223 24% 6%;
-      --foreground: 225 21% 93%;
-      --sidebar: 220 26% 7%;
-      --card: 222 24% 8%;
-      --card-foreground: 225 21% 93%;
-      --muted: 224 25% 12%;
-      --muted-foreground: 225 11% 59%;
-      --border: 223 19% 15%;
-      --input: 223 18% 20%;
-      --primary: 242 89% 69%;
-      --primary-foreground: 0 0% 100%;
+      --background: 215 30% 8%;
+      --foreground: 215 29% 92%;
+      --sidebar: 214 30% 9%;
+      --card: 214 29% 11%;
+      --card-foreground: 215 29% 92%;
+      --muted: 214 28% 15%;
+      --muted-foreground: 215 15% 61%;
+      --border: 212 26% 18%;
+      --input: 213 25% 23%;
+      --primary: 211 37% 63%;
+      --primary-foreground: 215 30% 8%;
       --destructive: 358 86% 64%;
       --destructive-foreground: 0 0% 100%;
       --success: 151 65% 54%;
-      --success-foreground: 223 24% 6%;
+      --success-foreground: 215 30% 8%;
       --warning: 37 90% 63%;
-      --warning-foreground: 223 24% 6%;
+      --warning-foreground: 215 30% 8%;
     }
   }
 
   /* … ou quand l'utilisateur choisit « Sombre » dans les Paramètres. */
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --background: 223 24% 6%;
-    --foreground: 225 21% 93%;
-    --sidebar: 220 26% 7%;
-    --card: 222 24% 8%;
-    --card-foreground: 225 21% 93%;
-    --muted: 224 25% 12%;
-    --muted-foreground: 225 11% 59%;
-    --border: 223 19% 15%;
-    --input: 223 18% 20%;
-    --primary: 242 89% 69%;
-    --primary-foreground: 0 0% 100%;
+    --background: 215 30% 8%;
+    --foreground: 215 29% 92%;
+    --sidebar: 214 30% 9%;
+    --card: 214 29% 11%;
+    --card-foreground: 215 29% 92%;
+    --muted: 214 28% 15%;
+    --muted-foreground: 215 15% 61%;
+    --border: 212 26% 18%;
+    --input: 213 25% 23%;
+    --primary: 211 37% 63%;
+    --primary-foreground: 215 30% 8%;
     --destructive: 358 86% 64%;
     --destructive-foreground: 0 0% 100%;
     --success: 151 65% 54%;
-    --success-foreground: 223 24% 6%;
+    --success-foreground: 215 30% 8%;
     --warning: 37 90% 63%;
-    --warning-foreground: 223 24% 6%;
+    --warning-foreground: 215 30% 8%;
   }
 
   * {

@@ -2,6 +2,28 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
+## [2.3.0] — 2026-11-30
+
+### Design
+- Palette « Graphite bleu-gris » : neutres et accent ardoise, en thème sombre et clair (contrastes vérifiés).
+- Accueil repensé : salutation, score de santé global (disponibilité, alertes, quota, licences, synchro), indicateurs avec revenus, points d'attention actionnables, temps de réponse des applications, activité des dépôts sur 14 jours et raccourcis.
+
+### Journal d'audit (nouvelle page)
+- Vérification de la chaîne SHA-256 à l'ouverture, empreinte de tête, maillon précédent affiché pour chaque entrée.
+- Indicateurs : volume et variation, taux d'échec, actions sensibles, activité hors heures, anomalies.
+- Carte de contrôle de Shewhart (μ ± 3σ) et z-score robuste (médiane/MAD) pour repérer les pics.
+- Signaux de sécurité : rafales d'échecs, échecs d'authentification, refus de politique, secrets affichés, actions sensibles hors heures.
+- Rythme hebdomadaire (jour × heure), classement des actions, répartition par catégorie et sensibilité, statistiques descriptives (moyenne, σ, intervalles médian et P95, entropie).
+- Explorateur filtrable (période, catégorie, résultat, sensibilité, recherche), export CSV et JSON.
+- Corrige l'export du journal dans Paramètres (paramètres invalides).
+
+### Licences
+- Vue d'ensemble : revenus 30 jours, licences actives et à renouveler, applications vendues, applications protégées par licence.
+- Prolongation et révocation dans de vraies fenêtres (plus de boîtes du navigateur), cartes produits, historique client.
+
+### Synchronisation
+- Schéma du flux appareil ⇄ dépôt chiffré ⇄ autres appareils, état en un coup d'œil, résultat du dernier échange, cartes d'appareils, conflits champ par champ, zone sensible pour la rotation de clé.
+
 ## [2.2.2] — 2026-11-30
 
 ### Mises à jour

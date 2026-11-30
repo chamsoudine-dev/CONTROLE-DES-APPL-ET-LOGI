@@ -86,7 +86,12 @@ export interface AuditEntry {
   target: string;
   details: string;
   outcome: string;
+  prev_hash: string;
   hash: string;
+}
+export interface ChainReport {
+  entries: number;
+  head: string;
 }
 export interface Device {
   id: string;

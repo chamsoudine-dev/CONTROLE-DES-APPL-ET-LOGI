@@ -49,6 +49,12 @@ export function Shell({ profile, onLock, onChanged }: { profile: Profile | null;
   React.useEffect(() => {
     call<{ compromised: boolean; indicators: string[] }>("device_integrity").then(setIntegrity).catch(() => undefined);
   }, []);
+  // Navigation demandée par une page sans accès à `nav` (ex. Paramètres → Journal d'audit).
+  React.useEffect(() => {
+    const go = (e: Event) => nav.go((e as CustomEvent<PageId>).detail);
+    window.addEventListener("cc:navigate", go);
+    return () => window.removeEventListener("cc:navigate", go);
+  }, [nav]);
 
   const active = (id: PageId) => page === id || (id === "dashboard" && page === "app");
   const name = profile?.display_name || "Moi";
