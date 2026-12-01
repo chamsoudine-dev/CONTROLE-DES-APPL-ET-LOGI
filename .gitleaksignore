@@ -1,0 +1,3 @@
+# Faux positifs verifies : donnees de test, aucun vrai secret
+286580df848b121b046130f23dc94b6b052055b5:crates/connectors/tests/fixtures/test-only-rsa.pem:private-key:1
+f9d6b98ce8488fba9b170673bbc3f2c17d24ad0f:crates/core/src/secrets.rs:stripe-access-token:217
