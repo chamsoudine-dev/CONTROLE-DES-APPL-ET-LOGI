@@ -31,6 +31,13 @@ pub const ENTITIES: &[(&str, &str, &[&str])] = &[
     ("licenses", "id", &[]),
     ("revocations", "license_id", &[]),
     ("revocation_lists", "seq", &[]),
+    // Comptes externes (ordre = dépendances) ; les jetons voyagent via secrets_meta.
+    ("external_accounts", "id", &["last_checked_at"]),
+    ("external_identities", "account_id", &[]),
+    ("organizations", "id", &[]),
+    ("external_projects", "id", &[]),
+    ("provider_connections", "id", &[]),
+    ("application_connections", "id", &[]),
 ];
 
 const MAGIC: &str = "cc-sync";
@@ -1126,6 +1133,60 @@ mod tests {
         sync(&b, &kb, &mut repo, 7_000);
         assert_eq!(apps::list(b.session().unwrap()).unwrap().len(), 1);
         assert_eq!(state(&a), state(&b));
+    }
+
+    #[test]
+    fn external_accounts_replicate_with_token() {
+        use crate::accounts::{
+            self, AuthKind, DiscoveredOrg, DiscoveredProject, Discovery, Identity,
+        };
+        let (_da, _db, a, b, ka, kb) = pair();
+        let mut repo = Repo::new();
+        let sa = a.session().unwrap();
+        let acc = accounts::create(
+            sa,
+            "supabase",
+            "Perso",
+            AuthKind::Pat,
+            &SecretValue::new("sbp_from_A_777"),
+            &Identity {
+                external_id: "id-A".into(),
+                email: None,
+                display_name: None,
+            },
+        )
+        .unwrap();
+        accounts::record_discovery(
+            sa,
+            &acc.id,
+            &Discovery {
+                identity: None,
+                organizations: vec![DiscoveredOrg {
+                    external_id: "o1".into(),
+                    name: "Org".into(),
+                }],
+                projects: vec![DiscoveredProject {
+                    external_ref: "ref1".into(),
+                    name: "Boutique".into(),
+                    organization_external_id: Some("o1".into()),
+                    region: None,
+                    status: None,
+                }],
+            },
+        )
+        .unwrap();
+        sync(&a, &ka, &mut repo, 1_000);
+        sync(&b, &kb, &mut repo, 2_000);
+        let sb = b.session().unwrap();
+        let got = accounts::list(sb, None).unwrap();
+        assert_eq!(got.len(), 1);
+        assert_eq!(got[0].label, "Perso");
+        assert_eq!(got[0].organizations.len(), 1);
+        assert_eq!(got[0].projects_count, 1);
+        assert_eq!(
+            accounts::token(sb, &acc.id).unwrap().expose(),
+            "sbp_from_A_777"
+        );
     }
 
     #[test]

@@ -7,6 +7,7 @@ import {
   KeyRound,
   LayoutDashboard,
   Lock,
+  Plug,
   Plus,
   RefreshCw,
   ScrollText,
@@ -26,6 +27,7 @@ type NavItem = { id: PageId; label: string; short?: string; icon: React.Componen
 const NAV: NavItem[] = [
   { id: "dashboard", label: "Tableau de bord", short: "Accueil", icon: LayoutDashboard },
   { id: "keys", label: "Environnements & Clés", short: "Clés", icon: KeyRound },
+  { id: "integrations", label: "Intégrations", icon: Plug },
   { id: "licenses", label: "Licences", icon: Ticket },
   { id: "sync", label: "Synchronisation", short: "Sync", icon: RefreshCw },
   { id: "notifications", label: "Notifications", icon: Bell },

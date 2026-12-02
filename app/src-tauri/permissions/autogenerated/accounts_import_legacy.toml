@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-accounts-import-legacy"
+description = "Enables the accounts_import_legacy command without any pre-configured scope."
+commands.allow = ["accounts_import_legacy"]
+
+[[permission]]
+identifier = "deny-accounts-import-legacy"
+description = "Denies the accounts_import_legacy command without any pre-configured scope."
+commands.deny = ["accounts_import_legacy"]

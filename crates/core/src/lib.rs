@@ -2,6 +2,7 @@
 //! politique d'accès, applications, secrets, synchronisation, licences.
 #![forbid(unsafe_code)]
 
+pub mod accounts;
 pub mod apps;
 pub mod audit;
 pub mod ccvault;

@@ -65,6 +65,14 @@ const ACTION_LABELS: Record<string, string> = {
   "sync.conflict.resolve": "Conflit résolu",
   "device.revoke": "Appareil révoqué",
   "settings.autolock": "Verrouillage auto modifié",
+  "account.connect": "Compte externe connecté",
+  "account.refresh": "Compte externe actualisé",
+  "account.renew": "Accès d'un compte renouvelé",
+  "account.status": "Compte externe en erreur",
+  "account.disconnect": "Compte externe déconnecté",
+  "account.import": "Comptes repris des applications",
+  "app.link": "Projet rattaché à une application",
+  "app.unlink": "Projet détaché d'une application",
 };
 
 const HIGH = new Set([
@@ -83,6 +91,7 @@ const HIGH = new Set([
   "device.revoke",
   "connector.remove",
   "policy.denied",
+  "account.disconnect",
 ]);
 const MEDIUM = new Set([
   "secret.add",
@@ -102,13 +111,18 @@ const MEDIUM = new Set([
   "auth.totp.enable",
   "auth.pin.set",
   "settings.autolock",
+  "account.connect",
+  "account.renew",
+  "account.status",
+  "app.link",
+  "app.unlink",
 ]);
 
 export function categoryOf(action: string): Category {
   const p = action.split(".")[0] ?? "";
   if (p === "vault" || p === "auth") return "auth";
   if (p === "secret" || p === "env") return "secrets";
-  if (["app", "action", "policy", "connector", "github", "media"].includes(p)) return "apps";
+  if (["app", "action", "policy", "connector", "github", "media", "account"].includes(p)) return "apps";
   if (["license", "product", "customer", "sale"].includes(p)) return "licenses";
   if (p === "sync" || p === "device") return "sync";
   if (p === "settings") return "settings";

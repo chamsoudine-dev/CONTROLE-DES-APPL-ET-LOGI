@@ -111,6 +111,14 @@
     "allow-revocations-setup-repo",
     "allow-revocations-publish",
     "allow-device-integrity",
-    "allow-app-version"
+    "allow-app-version",
+    "allow-accounts-list",
+    "allow-accounts-import-legacy",
+    "allow-accounts-projects",
+    "allow-account-connect-pat",
+    "allow-account-refresh",
+    "allow-account-renew-pat",
+    "allow-account-rename",
+    "allow-account-disconnect"
   ]
 }

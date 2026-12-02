@@ -2,6 +2,7 @@
 //! `commands.txt` et autorisées par `capabilities/default.json`.
 #![forbid(unsafe_code)]
 
+mod cmd_accounts;
 mod cmd_apps;
 mod cmd_github;
 mod cmd_licenses;
@@ -87,6 +88,14 @@ pub fn run() {
             cmd_github::license_key_status,
             cmd_github::license_key_backup,
             cmd_github::license_key_restore,
+            cmd_accounts::accounts_list,
+            cmd_accounts::accounts_import_legacy,
+            cmd_accounts::accounts_projects,
+            cmd_accounts::account_connect_pat,
+            cmd_accounts::account_refresh,
+            cmd_accounts::account_renew_pat,
+            cmd_accounts::account_rename,
+            cmd_accounts::account_disconnect,
             cmd_apps::providers_catalog,
             cmd_apps::apps_list,
             cmd_apps::app_get,

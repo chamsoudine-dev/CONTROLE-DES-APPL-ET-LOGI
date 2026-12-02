@@ -11,6 +11,7 @@ import { LicensesPage } from "./Licenses";
 import { NotificationsPage } from "./Notifications";
 import { MediaPage } from "./Media";
 import { AuditPage } from "./Audit";
+import { IntegrationsPage } from "./Integrations";
 
 export type PageId =
   | "dashboard"
@@ -22,6 +23,7 @@ export type PageId =
   | "notifications"
   | "media"
   | "audit"
+  | "integrations"
   | "settings";
 
 export interface PageProps {
@@ -47,5 +49,6 @@ export const pages: Record<PageId, React.ComponentType<PageProps>> = {
   notifications: NotificationsPage,
   media: MediaPage,
   audit: AuditPage,
+  integrations: IntegrationsPage,
   settings: Soon,
 };

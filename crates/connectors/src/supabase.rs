@@ -266,6 +266,77 @@ impl MediaStore for Supabase {
     }
 }
 
+// ---------- Découverte d'un compte (multi-comptes) ----------
+
+/// Organisations et projets visibles avec un jeton de la Management API (jeton personnel ou
+/// OAuth). Un jeton refusé (401) donne `Forbidden`, pour marquer CE compte comme révoqué.
+/// `api_base` ne peut viser que la boucle locale (tests).
+pub async fn discover(
+    token: SecretValue,
+    api_base: Option<&str>,
+) -> Result<cc_core::accounts::Discovery> {
+    use cc_core::accounts::{DiscoveredOrg, DiscoveredProject, Discovery};
+    if let Some(b) = api_base {
+        let u = validate_base_url(b)?;
+        if !matches!(u.host_str(), Some("localhost" | "127.0.0.1")) {
+            return Err(CoreError::Forbidden(
+                "surcharge d'URL autorisée uniquement vers localhost".into(),
+            ));
+        }
+    }
+    let http = HttpClient::new(api_base.unwrap_or(MGMT_API), Auth::Bearer(token))?;
+    let fetch = |path: &'static str| {
+        let http = &http;
+        async move {
+            let r = http.get(path).await?;
+            if r.status.as_u16() == 401 {
+                return Err(CoreError::Forbidden(
+                    "jeton refusé par Supabase (révoqué ou expiré)".into(),
+                ));
+            }
+            r.ok()?.json::<serde_json::Value>()
+        }
+    };
+    let orgs = fetch("/v1/organizations").await?;
+    let projects = fetch("/v1/projects").await?;
+    let text = |v: &serde_json::Value, k: &str| v[k].as_str().map(str::to_owned);
+    let organizations = orgs
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|o| {
+                    Some(DiscoveredOrg {
+                        external_id: text(o, "id").or_else(|| text(o, "slug"))?,
+                        name: text(o, "name").unwrap_or_default(),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let projects = projects
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|p| {
+                    Some(DiscoveredProject {
+                        external_ref: text(p, "ref").or_else(|| text(p, "id"))?,
+                        name: text(p, "name").unwrap_or_default(),
+                        organization_external_id: text(p, "organization_id")
+                            .or_else(|| text(p, "organization_slug")),
+                        region: text(p, "region"),
+                        status: text(p, "status"),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    Ok(Discovery {
+        identity: None,
+        organizations,
+        projects,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -367,5 +438,50 @@ mod tests {
         )
         .unwrap();
         assert_eq!(ok.project_url, "https://abc.supabase.co");
+    }
+
+    #[tokio::test]
+    async fn discover_lists_orgs_and_projects_and_flags_revoked_token() {
+        let s = MockServer::start().await;
+        Mock::given(path("/v1/organizations"))
+            .and(header("authorization", "Bearer good"))
+            .respond_with(
+                ResponseTemplate::new(200)
+                    .set_body_json(serde_json::json!([{"id":"org-1","name":"Perso"}])),
+            )
+            .mount(&s)
+            .await;
+        Mock::given(path("/v1/projects"))
+            .and(header("authorization", "Bearer good"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!([
+                {"id":"abcd","organization_id":"org-1","name":"Boutique","region":"eu-west-3","status":"ACTIVE_HEALTHY"},
+                {"name":"sans ref"}
+            ])))
+            .mount(&s)
+            .await;
+        Mock::given(path("/v1/organizations"))
+            .and(header("authorization", "Bearer bad"))
+            .respond_with(ResponseTemplate::new(401))
+            .mount(&s)
+            .await;
+        let d = discover(SecretValue::new("good"), Some(&s.uri()))
+            .await
+            .unwrap();
+        assert_eq!(d.organizations.len(), 1);
+        assert_eq!(d.projects.len(), 1, "un projet sans référence est ignoré");
+        assert_eq!(d.projects[0].external_ref, "abcd");
+        assert_eq!(
+            d.projects[0].organization_external_id.as_deref(),
+            Some("org-1")
+        );
+        assert!(matches!(
+            discover(SecretValue::new("bad"), Some(&s.uri())).await,
+            Err(CoreError::Forbidden(_))
+        ));
+        assert!(
+            discover(SecretValue::new("x"), Some("https://evil.example"))
+                .await
+                .is_err()
+        );
     }
 }

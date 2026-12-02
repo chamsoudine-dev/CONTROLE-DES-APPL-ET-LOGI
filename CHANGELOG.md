@@ -2,6 +2,17 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
+## [2.4.0] — 2026-12-02
+
+### Multi-comptes (phase 1 de l'analyse « Multi-comptes Supabase, OAuth et Gmail »)
+- Nouvelle page **Intégrations** : section « Mes comptes connectés », une carte par compte Supabase (organisations, projets, applications, état, dernière vérification), bouton « Ajouter un autre compte Supabase ».
+- Plusieurs comptes Supabase actifs en même temps : ajouter, actualiser, renouveler ou déconnecter un compte ne touche jamais aux autres.
+- Connexion par jeton personnel, vérifié auprès de Supabase avant enregistrement ; jeton rangé dans le coffre chiffré, jamais réaffiché. Jeton refusé → compte marqué « accès révoqué », avec renouvellement.
+- Projets sans doublon : un projet visible depuis plusieurs comptes n'existe qu'une fois, avec la liste des comptes qui y ont accès.
+- Modèle de données séparé (migration 0003) : comptes, identités (jamais l'e-mail comme clé), organisations, projets, accès par compte, rattachement aux applications. Synchronisé entre appareils.
+- Reprise automatique des connecteurs Supabase existants (un jeton par application), sans rien supprimer.
+- Journal d'audit : connexion, actualisation, renouvellement, erreur et déconnexion de compte.
+
 ## [2.3.0] — 2026-11-30
 
 ### Design

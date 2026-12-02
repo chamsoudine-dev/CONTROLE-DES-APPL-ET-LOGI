@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-account-renew-pat"
+description = "Enables the account_renew_pat command without any pre-configured scope."
+commands.allow = ["account_renew_pat"]
+
+[[permission]]
+identifier = "deny-account-renew-pat"
+description = "Denies the account_renew_pat command without any pre-configured scope."
+commands.deny = ["account_renew_pat"]

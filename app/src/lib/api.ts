@@ -390,3 +390,45 @@ export interface RevocationInfo {
 
 // ---------- Phase 2.2 - Dashboard & Settings ----------
 export type AppVersion = string;
+
+// ---------- Comptes externes multiples (Intégrations) ----------
+export type AccountStatus = "active" | "expired" | "revoked" | "error";
+export interface AccountIdentity {
+  external_id: string;
+  email: string | null;
+  display_name: string | null;
+}
+export interface OrgRef {
+  id: string;
+  external_id: string;
+  name: string;
+}
+export interface ExternalAccount {
+  id: string;
+  provider: string;
+  label: string;
+  auth_kind: "pat" | "oauth";
+  status: AccountStatus;
+  status_detail: string | null;
+  scopes: string[];
+  expires_at: string | null;
+  connected_at: string;
+  last_checked_at: string | null;
+  secret_last4: string | null;
+  identity: AccountIdentity | null;
+  organizations: OrgRef[];
+  projects_count: number;
+  apps: { app_id: string; app_name: string; project_name: string }[];
+}
+export interface ExternalProject {
+  id: string;
+  provider: string;
+  external_ref: string;
+  name: string;
+  region: string | null;
+  status: string | null;
+  organization: OrgRef | null;
+  updated_at: string;
+  accounts: [string, string][];
+  apps: [string, string][];
+}

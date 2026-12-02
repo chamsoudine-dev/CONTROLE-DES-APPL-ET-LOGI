@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-accounts-projects"
+description = "Enables the accounts_projects command without any pre-configured scope."
+commands.allow = ["accounts_projects"]
+
+[[permission]]
+identifier = "deny-accounts-projects"
+description = "Denies the accounts_projects command without any pre-configured scope."
+commands.deny = ["accounts_projects"]

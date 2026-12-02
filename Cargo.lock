@@ -570,7 +570,7 @@ dependencies = [
 
 [[package]]
 name = "cc-connectors"
-version = "2.3.0"
+version = "2.4.0"
 dependencies = [
  "async-trait",
  "cc-core",
@@ -592,7 +592,7 @@ dependencies = [
 
 [[package]]
 name = "cc-core"
-version = "2.3.0"
+version = "2.4.0"
 dependencies = [
  "argon2",
  "cc-license",
@@ -620,7 +620,7 @@ dependencies = [
 
 [[package]]
 name = "cc-license"
-version = "2.3.0"
+version = "2.4.0"
 dependencies = [
  "data-encoding",
  "ed25519-dalek",
@@ -788,7 +788,7 @@ dependencies = [
 
 [[package]]
 name = "control-center"
-version = "2.3.0"
+version = "2.4.0"
 dependencies = [
  "cc-connectors",
  "cc-core",
@@ -808,7 +808,7 @@ dependencies = [
 
 [[package]]
 name = "control-center-license"
-version = "2.3.0"
+version = "2.4.0"
 dependencies = [
  "cc-license",
  "serde_json",

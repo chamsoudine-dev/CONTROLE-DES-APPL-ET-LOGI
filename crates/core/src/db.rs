@@ -7,6 +7,7 @@ use std::path::Path;
 const MIGRATIONS: &[(u32, &str)] = &[
     (1, include_str!("../migrations/0001_init.sql")),
     (2, include_str!("../migrations/0002_sync_meta.sql")),
+    (3, include_str!("../migrations/0003_accounts.sql")),
 ];
 
 /// Version de schéma la plus récente.

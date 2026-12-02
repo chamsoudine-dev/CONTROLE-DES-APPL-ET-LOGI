@@ -94,3 +94,11 @@ revocations_setup_repo
 revocations_publish
 device_integrity
 app_version
+accounts_list
+accounts_import_legacy
+accounts_projects
+account_connect_pat
+account_refresh
+account_renew_pat
+account_rename
+account_disconnect
