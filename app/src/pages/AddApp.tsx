@@ -5,6 +5,7 @@ import {
   errorMessage,
   type AccessMode,
   type App,
+  type ExternalProject,
   type ProviderId,
   type ProviderInfo,
   type Repo,
@@ -41,6 +42,9 @@ export function AddAppPage({ nav }: PageProps) {
   const [repos, setRepos] = React.useState<Repo[]>([]);
   const [repoFilter, setRepoFilter] = React.useState("");
   const [catalog, setCatalog] = React.useState<ProviderInfo[]>([]);
+  const [supaProjects, setSupaProjects] = React.useState<ExternalProject[]>([]);
+  const [supaProjectId, setSupaProjectId] = React.useState("");
+  const [supaAccountId, setSupaAccountId] = React.useState("");
   const [services, setServices] = React.useState<ServiceDraft[]>([]);
   const [mode, setMode] = React.useState<AccessMode>("read_only");
   const [licensing, setLicensing] = React.useState(false);
@@ -51,6 +55,9 @@ export function AddAppPage({ nav }: PageProps) {
   React.useEffect(() => {
     call<ProviderInfo[]>("providers_catalog").then(setCatalog).catch(() => undefined);
     call<Repo[]>("github_repos").then(setRepos).catch(() => undefined);
+    call<ExternalProject[]>("accounts_projects", { accountId: null })
+      .then((list) => setSupaProjects(list.filter((p) => p.provider === "supabase")))
+      .catch(() => undefined);
   }, []);
 
   const info = (p: ProviderId) => catalog.find((c) => c.provider === p);
@@ -86,6 +93,13 @@ export function AddAppPage({ nav }: PageProps) {
       );
       if (repo) {
         await call("connector_add", { appId: app.id, provider: "github", config: { repo }, secret: null, environment: null });
+      }
+      if (supaProjectId) {
+        await call("app_link_project", {
+          appId: app.id,
+          projectId: supaProjectId,
+          accountId: supaAccountId || null,
+        });
       }
       for (const s of services) {
         await call("connector_add", { appId: app.id, provider: s.provider, config: s.config, secret: s.secret || null, environment: "production" });
@@ -129,7 +143,57 @@ export function AddAppPage({ nav }: PageProps) {
           </>
         )}
         {step === 2 && (
-          <ServicesStep catalog={catalog} services={services} setServices={setServices} info={info} onTest={testService} />
+          <div className="space-y-4">
+            {supaProjects.length > 0 && (
+              <div className="space-y-3 rounded-md border bg-muted/30 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold">Projet Supabase (depuis vos comptes connectés)</h3>
+                  <Badge tone="muted">indépendant de GitHub / Vercel</Badge>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="Projet Supabase">
+                    <Select
+                      value={supaProjectId}
+                      onChange={(e) => {
+                        const pid = e.target.value;
+                        setSupaProjectId(pid);
+                        const found = supaProjects.find((p) => p.id === pid);
+                        setSupaAccountId(found?.accounts[0]?.[0] ?? "");
+                      }}
+                    >
+                      <option value="">— aucun —</option>
+                      {supaProjects.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name} ({p.external_ref}){p.apps.length > 0 ? ` — déjà lié à ${p.apps.map(([, n]) => n).join(", ")}` : ""}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  {supaProjectId && (
+                    <Field label="Compte Supabase source">
+                      <Select value={supaAccountId} onChange={(e) => setSupaAccountId(e.target.value)}>
+                        {(supaProjects.find((p) => p.id === supaProjectId)?.accounts ?? []).map(([id, label]) => (
+                          <option key={id} value={id}>
+                            {label}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                  )}
+                </div>
+                {(() => {
+                  const chosen = supaProjects.find((p) => p.id === supaProjectId);
+                  if (!chosen || chosen.apps.length === 0) return null;
+                  return (
+                    <Alert tone="warning">
+                      Ce projet Supabase est déjà associé à : {chosen.apps.map(([, n]) => n).join(", ")}.
+                    </Alert>
+                  );
+                })()}
+              </div>
+            )}
+            <ServicesStep catalog={catalog} services={services} setServices={setServices} info={info} onTest={testService} />
+          </div>
         )}
         {step === 3 && (
           <>

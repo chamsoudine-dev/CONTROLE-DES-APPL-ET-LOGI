@@ -2,6 +2,7 @@
 import type * as React from "react";
 import type { AppDetail } from "@/lib/api";
 import { RepoSection } from "./sections/RepoSection";
+import { SupabaseSection } from "./sections/SupabaseSection";
 import { MediaSection } from "./sections/MediaSection";
 import { LicensesSection } from "./sections/LicensesSection";
 
@@ -10,4 +11,4 @@ export interface SectionProps {
   reload: () => void;
 }
 
-export const appSections: React.ComponentType<SectionProps>[] = [RepoSection, MediaSection, LicensesSection];
+export const appSections: React.ComponentType<SectionProps>[] = [RepoSection, SupabaseSection, MediaSection, LicensesSection];

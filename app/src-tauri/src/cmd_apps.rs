@@ -27,19 +27,37 @@ pub async fn load_connector(
     state: &AppState,
     connector_id: &str,
 ) -> CmdResult<(ConnectorRow, Box<dyn Connector>)> {
-    let (row, secret) = {
+    let (row, account_id, secret_opt) = {
         let v = state.vault.lock();
         let s = v.session()?;
         let row = apps::get_connector(s, connector_id)?;
-        let secret = match &row.secret_id {
-            Some(id) => keys::use_value(s, id)?,
-            None if row.provider == "github" => s
-                .secrets
-                .get(crate::cmd_github::GITHUB_TOKEN_ID)?
-                .ok_or_else(|| CoreError::NotFound("connexion GitHub".into()))?,
-            None => SecretValue::new(""),
+        let is_supabase_mgmt = row.provider == "supabase"
+            && row.config["mode"].as_str().unwrap_or("management") == "management";
+        let linked_account_id = if is_supabase_mgmt {
+            cc_core::accounts::app_connection(s, &row.app_id, "supabase")?
+                .and_then(|c| c.account.map(|(id, _)| id))
+        } else {
+            None
         };
-        (row, secret)
+        let secret_opt = if linked_account_id.is_some() {
+            None
+        } else {
+            match &row.secret_id {
+                Some(id) => Some(keys::use_value(s, id)?),
+                None if row.provider == "github" => Some(
+                    s.secrets
+                        .get(crate::cmd_github::GITHUB_TOKEN_ID)?
+                        .ok_or_else(|| CoreError::NotFound("connexion GitHub".into()))?,
+                ),
+                None => Some(SecretValue::new("")),
+            }
+        };
+        (row, linked_account_id, secret_opt)
+    };
+    let secret = if let Some(acc_id) = account_id {
+        crate::cmd_accounts::ensure_fresh_account_token(state, &acc_id).await?
+    } else {
+        secret_opt.unwrap_or_else(|| SecretValue::new(""))
     };
     let conn = registry::build(Provider::parse(&row.provider)?, &row.config, secret).await?;
     Ok((row, conn))
@@ -62,6 +80,7 @@ pub struct AppDetail {
     pub matrix: BTreeMap<Action, bool>,
     pub connectors: Vec<ConnectorRow>,
     pub secrets: Vec<SecretMeta>,
+    pub supabase_connection: Option<cc_core::accounts::AppConnection>,
 }
 
 #[tauri::command]
@@ -74,6 +93,7 @@ pub fn app_get(state: State<'_, AppState>, id: String) -> CmdResult<AppDetail> {
         matrix: apps::matrix(s, &id)?,
         connectors: apps::connectors(s, &id)?,
         secrets: keys::list(s, Some(&id))?,
+        supabase_connection: cc_core::accounts::app_connection(s, &id, "supabase")?,
     })
 }
 

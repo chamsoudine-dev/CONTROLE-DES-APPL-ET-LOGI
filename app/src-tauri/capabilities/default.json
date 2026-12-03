@@ -115,10 +115,18 @@
     "allow-accounts-list",
     "allow-accounts-import-legacy",
     "allow-accounts-projects",
+    "allow-account-oauth-config-get",
+    "allow-account-oauth-config-set",
+    "allow-account-oauth-start",
+    "allow-account-oauth-cancel",
+    "allow-gmail-discover-supabase",
     "allow-account-connect-pat",
     "allow-account-refresh",
     "allow-account-renew-pat",
     "allow-account-rename",
-    "allow-account-disconnect"
+    "allow-account-disconnect",
+    "allow-app-connection-get",
+    "allow-app-link-project",
+    "allow-app-unlink-project"
   ]
 }

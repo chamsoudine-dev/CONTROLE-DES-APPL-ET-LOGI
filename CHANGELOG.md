@@ -2,16 +2,14 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
-## [2.4.0] — 2026-12-02
+## [2.4.0] — 2026-12-03
 
-### Multi-comptes (phase 1 de l'analyse « Multi-comptes Supabase, OAuth et Gmail »)
-- Nouvelle page **Intégrations** : section « Mes comptes connectés », une carte par compte Supabase (organisations, projets, applications, état, dernière vérification), bouton « Ajouter un autre compte Supabase ».
-- Plusieurs comptes Supabase actifs en même temps : ajouter, actualiser, renouveler ou déconnecter un compte ne touche jamais aux autres.
-- Connexion par jeton personnel, vérifié auprès de Supabase avant enregistrement ; jeton rangé dans le coffre chiffré, jamais réaffiché. Jeton refusé → compte marqué « accès révoqué », avec renouvellement.
-- Projets sans doublon : un projet visible depuis plusieurs comptes n'existe qu'une fois, avec la liste des comptes qui y ont accès.
-- Modèle de données séparé (migration 0003) : comptes, identités (jamais l'e-mail comme clé), organisations, projets, accès par compte, rattachement aux applications. Synchronisé entre appareils.
-- Reprise automatique des connecteurs Supabase existants (un jeton par application), sans rien supprimer.
-- Journal d'audit : connexion, actualisation, renouvellement, erreur et déconnexion de compte.
+### Multi-comptes, OAuth 2.1 Supabase, Fiche Application et Gmail optionnel
+- **OAuth 2.1 + PKCE Supabase** : connexion via navigateur système et boucle locale `127.0.0.1` (`state` anti-CSRF, PKCE `S256`), support d'un relais stateless (`scripts/supabase-oauth-relay`) ou mode développeur direct, rafraîchissement automatique sérialisé par compte (protection contre les refresh tokens rotatifs) et révocation distante à la déconnexion.
+- **Modèle `oauth_credentials` (migration 0004)** : séparation stricte entre compte, identité externe stable (`oauth_profile` / `jwt_sub` / `org_set` / `token_hmac`, sans jamais utiliser l'e-mail comme clé), credentials OAuth (`access_secret_id`, `refresh_secret_id`, scopes, expiration, révocation) et rattachements applicatifs.
+- **Fiche Application & Assistant Nouvel App** : nouvelle section `Supabase` affichant projet, `Project Ref`, organisation, compte source, e-mail d'identité, statut, région, dernière vérification, applications associées (prévention des doublons), changement de compte/projet et résolution dynamique du jeton dans `load_connector` (indépendance stricte GitHub / Vercel / Supabase).
+- **Intégration Gmail optionnelle** : flux natif Google OAuth PKCE (`openid email profile` + `gmail.readonly` ou `gmail.metadata`) et assistant de découverte **100 % en mémoire volatile** (aucun e-mail stocké en base, aucune extraction de secrets, aucune connexion automatique à Supabase).
+- **Page Intégrations (socle v2.4.0)** : cartes par compte, projets sans doublon, reprise idempotente des connecteurs PAT existants et journal d'audit chaîné.
 
 ## [2.3.0] — 2026-11-30
 

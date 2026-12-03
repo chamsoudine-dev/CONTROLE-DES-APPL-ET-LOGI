@@ -55,6 +55,7 @@ pub fn run() {
             app.manage(AppState::new(vault));
             spawn_autolock(app.handle().clone());
             cmd_track::spawn_poller(app.handle().clone());
+            cmd_accounts::spawn_oauth_refresher(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -91,11 +92,19 @@ pub fn run() {
             cmd_accounts::accounts_list,
             cmd_accounts::accounts_import_legacy,
             cmd_accounts::accounts_projects,
+            cmd_accounts::account_oauth_config_get,
+            cmd_accounts::account_oauth_config_set,
+            cmd_accounts::account_oauth_start,
+            cmd_accounts::account_oauth_cancel,
+            cmd_accounts::gmail_discover_supabase,
             cmd_accounts::account_connect_pat,
             cmd_accounts::account_refresh,
             cmd_accounts::account_renew_pat,
             cmd_accounts::account_rename,
             cmd_accounts::account_disconnect,
+            cmd_accounts::app_connection_get,
+            cmd_accounts::app_link_project,
+            cmd_accounts::app_unlink_project,
             cmd_apps::providers_catalog,
             cmd_apps::apps_list,
             cmd_apps::app_get,

@@ -97,8 +97,16 @@ app_version
 accounts_list
 accounts_import_legacy
 accounts_projects
+account_oauth_config_get
+account_oauth_config_set
+account_oauth_start
+account_oauth_cancel
+gmail_discover_supabase
 account_connect_pat
 account_refresh
 account_renew_pat
 account_rename
 account_disconnect
+app_connection_get
+app_link_project
+app_unlink_project

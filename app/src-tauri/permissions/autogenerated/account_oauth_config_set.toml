@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-account-oauth-config-set"
+description = "Enables the account_oauth_config_set command without any pre-configured scope."
+commands.allow = ["account_oauth_config_set"]
+
+[[permission]]
+identifier = "deny-account-oauth-config-set"
+description = "Denies the account_oauth_config_set command without any pre-configured scope."
+commands.deny = ["account_oauth_config_set"]

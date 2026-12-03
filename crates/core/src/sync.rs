@@ -31,8 +31,13 @@ pub const ENTITIES: &[(&str, &str, &[&str])] = &[
     ("licenses", "id", &[]),
     ("revocations", "license_id", &[]),
     ("revocation_lists", "seq", &[]),
-    // Comptes externes (ordre = dépendances) ; les jetons voyagent via secrets_meta.
-    ("external_accounts", "id", &["last_checked_at"]),
+    // Comptes externes (ordre = dépendances) ; les jetons voyagent via secrets_meta,
+    // tandis que active_credential_id / oauth_credentials OAuth restent propres à l'appareil (rotation).
+    (
+        "external_accounts",
+        "id",
+        &["last_checked_at", "active_credential_id"],
+    ),
     ("external_identities", "account_id", &[]),
     ("organizations", "id", &[]),
     ("external_projects", "id", &[]),
@@ -1161,6 +1166,7 @@ mod tests {
             &acc.id,
             &Discovery {
                 identity: None,
+                identity_source: None,
                 organizations: vec![DiscoveredOrg {
                     external_id: "o1".into(),
                     name: "Org".into(),

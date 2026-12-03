@@ -268,9 +268,67 @@ impl MediaStore for Supabase {
 
 // ---------- Découverte d'un compte (multi-comptes) ----------
 
+fn jwt_sub_identity(token: &SecretValue) -> Option<cc_core::accounts::Identity> {
+    let mut parts = token.expose().split('.');
+    let _header = parts.next()?;
+    let payload_b64 = parts.next()?;
+    let _sig = parts.next()?;
+    if parts.next().is_some() {
+        return None;
+    }
+    let decoded = data_encoding::BASE64URL_NOPAD
+        .decode(payload_b64.as_bytes())
+        .ok()?;
+    let v: serde_json::Value = serde_json::from_slice(&decoded).ok()?;
+    let sub = v["sub"].as_str().map(str::trim).filter(|s| !s.is_empty())?;
+    let email = v["email"]
+        .as_str()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    let display_name = v["name"]
+        .as_str()
+        .or_else(|| v["user_metadata"]["full_name"].as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    Some(cc_core::accounts::Identity {
+        external_id: sub.to_owned(),
+        email,
+        display_name,
+    })
+}
+
+fn profile_identity(v: &serde_json::Value) -> Option<cc_core::accounts::Identity> {
+    let ext = v["id"]
+        .as_str()
+        .or_else(|| v["user_id"].as_str())
+        .or_else(|| v["sub"].as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())?;
+    let email = v["email"]
+        .as_str()
+        .or_else(|| v["primary_email"].as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    let display_name = v["name"]
+        .as_str()
+        .or_else(|| v["username"].as_str())
+        .or_else(|| v["display_name"].as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    Some(cc_core::accounts::Identity {
+        external_id: ext.to_owned(),
+        email,
+        display_name,
+    })
+}
+
 /// Organisations et projets visibles avec un jeton de la Management API (jeton personnel ou
-/// OAuth). Un jeton refusé (401) donne `Forbidden`, pour marquer CE compte comme révoqué.
-/// `api_base` ne peut viser que la boucle locale (tests).
+/// OAuth), ainsi que l'identité si accessible. Un jeton refusé (401) donne `Forbidden`, pour
+/// marquer CE compte comme révoqué. `api_base` ne peut viser que la boucle locale (tests).
 pub async fn discover(
     token: SecretValue,
     api_base: Option<&str>,
@@ -284,6 +342,7 @@ pub async fn discover(
             ));
         }
     }
+    let jwt_hint = jwt_sub_identity(&token);
     let http = HttpClient::new(api_base.unwrap_or(MGMT_API), Auth::Bearer(token))?;
     let fetch = |path: &'static str| {
         let http = &http;
@@ -299,6 +358,32 @@ pub async fn discover(
     };
     let orgs = fetch("/v1/organizations").await?;
     let projects = fetch("/v1/projects").await?;
+    // Tentative non bloquante de lecture du profil (/v1/profile) pour obtenir l'identifiant stable
+    // et l'e-mail éventuel (certains jetons scopés ou anciens n'y ont pas accès).
+    let (identity, identity_source) = match http.get("/v1/profile").await {
+        Ok(r) if r.status.as_u16() == 401 => {
+            return Err(CoreError::Forbidden(
+                "jeton refusé par Supabase (révoqué ou expiré)".into(),
+            ));
+        }
+        Ok(r) if r.status.is_success() => match r.json::<serde_json::Value>() {
+            Ok(v) => match profile_identity(&v) {
+                Some(id) => (Some(id), Some("oauth_profile".to_owned())),
+                None => (
+                    jwt_hint.clone(),
+                    jwt_hint.as_ref().map(|_| "jwt_sub".to_owned()),
+                ),
+            },
+            Err(_) => (
+                jwt_hint.clone(),
+                jwt_hint.as_ref().map(|_| "jwt_sub".to_owned()),
+            ),
+        },
+        _ => (
+            jwt_hint.clone(),
+            jwt_hint.as_ref().map(|_| "jwt_sub".to_owned()),
+        ),
+    };
     let text = |v: &serde_json::Value, k: &str| v[k].as_str().map(str::to_owned);
     let organizations = orgs
         .as_array()
@@ -331,7 +416,8 @@ pub async fn discover(
         })
         .unwrap_or_default();
     Ok(Discovery {
-        identity: None,
+        identity,
+        identity_source,
         organizations,
         projects,
     })

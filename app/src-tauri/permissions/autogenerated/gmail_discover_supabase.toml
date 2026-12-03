@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-gmail-discover-supabase"
+description = "Enables the gmail_discover_supabase command without any pre-configured scope."
+commands.allow = ["gmail_discover_supabase"]
+
+[[permission]]
+identifier = "deny-gmail-discover-supabase"
+description = "Denies the gmail_discover_supabase command without any pre-configured scope."
+commands.deny = ["gmail_discover_supabase"]

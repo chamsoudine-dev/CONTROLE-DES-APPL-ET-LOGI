@@ -168,6 +168,7 @@ export interface AppDetail {
   matrix: Partial<Record<PolicyAction, boolean>>;
   connectors: ConnectorRow[];
   secrets: SecretMeta[];
+  supabase_connection: AppConnection | null;
 }
 export interface FieldSpec {
   key: string;
@@ -416,9 +417,20 @@ export interface ExternalAccount {
   last_checked_at: string | null;
   secret_last4: string | null;
   identity: AccountIdentity | null;
+  identity_source: string | null;
+  has_refresh_token: boolean;
+  allowed_project_refs: string[] | null;
+  last_refreshed_at: string | null;
   organizations: OrgRef[];
   projects_count: number;
   apps: { app_id: string; app_name: string; project_name: string }[];
+}
+export interface ProjectAccountAccess {
+  account_id: string;
+  label: string;
+  auth_kind: "pat" | "oauth";
+  status: AccountStatus;
+  permissions: string[];
 }
 export interface ExternalProject {
   id: string;
@@ -430,5 +442,61 @@ export interface ExternalProject {
   organization: OrgRef | null;
   updated_at: string;
   accounts: [string, string][];
+  account_accesses: ProjectAccountAccess[];
   apps: [string, string][];
+}
+export interface AppConnection {
+  id: string;
+  app_id: string;
+  provider: string;
+  project: ExternalProject;
+  account: [string, string] | null;
+  account_email: string | null;
+  account_auth_kind: "pat" | "oauth" | null;
+  account_status: AccountStatus | null;
+  account_last_checked_at: string | null;
+  account_expires_at: string | null;
+  connector_id: string | null;
+}
+export interface OAuthConfigView {
+  configured: boolean;
+  mode: "relay" | "direct" | "native";
+  client_id: string;
+  relay_url: string;
+  redirect_uri: string;
+  loopback_port: number | null;
+  scope_mode: "readonly" | "metadata";
+  has_client_secret: boolean;
+}
+export interface OAuthStartResponse {
+  flow_id: string;
+  authorize_url: string;
+  redirect_uri: string;
+}
+export interface OAuthFinishedEvent {
+  flow_id: string;
+  provider: string;
+  ok: boolean;
+  account: ExternalAccount | null;
+  error: string | null;
+  conflict_account_id: string | null;
+}
+export interface GmailEmailCandidate {
+  email: string;
+  already_connected_account: string | null;
+}
+export interface GmailProjectCandidate {
+  project_ref: string;
+  email_hint: string | null;
+  category: string;
+  date: string | null;
+  already_known_project_name: string | null;
+}
+export interface GmailDiscoveryView {
+  account_id: string;
+  scope_mode: "readonly" | "metadata";
+  messages_scanned: number;
+  supabase_messages_found: number;
+  email_candidates: GmailEmailCandidate[];
+  project_candidates: GmailProjectCandidate[];
 }
