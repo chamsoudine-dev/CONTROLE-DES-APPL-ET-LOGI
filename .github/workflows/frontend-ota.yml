@@ -1,0 +1,131 @@
+name: Interface (mise à jour instantanée)
+
+# À chaque push sur main, l'interface (app/src…) est construite, signée avec la clé minisign des
+# mises à jour, puis publiée dans la release GitHub `frontend-latest` (pré-version : elle ne
+# remplace jamais la « dernière release » utilisée par les mises à jour complètes).
+# Les applications installées la téléchargent depuis Paramètres → Mises à jour (ou automatiquement)
+# et l'appliquent sans réinstallation, À CONDITION que le code natif (Rust) soit identique à celui
+# de leur binaire (empreinte `scripts/native-fingerprint.mjs`). Sinon, une release vX.Y.Z est requise.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "crates/**"
+      - "Cargo.toml"
+      - "scripts/native-fingerprint.mjs"
+      - ".github/workflows/frontend-ota.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: frontend-ota
+  cancel-in-progress: false
+
+env:
+  TAG: frontend-latest
+
+jobs:
+  publish:
+    name: Construire, signer et publier l'interface
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Clés de signature présentes ?
+        id: keys
+        env:
+          HAS_PRIVATE: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+          PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+        run: |
+          if [ "$HAS_PRIVATE" = "true" ] && [ -n "$PUBKEY" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::TAURI_SIGNING_PRIVATE_KEY / TAURI_UPDATER_PUBKEY absents : interface non publiée (les applications refusent toute interface non signée)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Vérifications (lint, types, tests)
+        if: steps.keys.outputs.ok == 'true'
+        working-directory: app
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm test --if-present
+
+      - name: Construction de l'interface
+        if: steps.keys.outputs.ok == 'true'
+        working-directory: app
+        run: npm run build
+
+      - name: Manifeste + archive
+        if: steps.keys.outputs.ok == 'true'
+        id: pack
+        run: |
+          set -euo pipefail
+          node scripts/native-fingerprint.mjs --self-test
+          FP=$(node scripts/native-fingerprint.mjs)
+          BUILD=$(git log -1 --format=%ct)
+          COMMIT=$(git rev-parse HEAD)
+          VERSION=$(node -p "require('./app/package.json').version")
+          DATE=$(date -u -d "@$BUILD" +%Y-%m-%dT%H:%M:%SZ)
+          NOTES=$(git log -1 --format=%B | head -c 2000)
+          export FP BUILD COMMIT VERSION DATE NOTES
+          node -e '
+            const e = process.env;
+            const info = { build: Number(e.BUILD), version: e.VERSION, commit: e.COMMIT,
+                           native_fingerprint: e.FP, date: e.DATE, notes: e.NOTES };
+            require("fs").writeFileSync("app/dist/cc-frontend.json", JSON.stringify(info, null, 2));
+            require("fs").writeFileSync("info.json", JSON.stringify(info));
+          '
+          ARCHIVE="frontend-${BUILD}.tar.gz"
+          tar -C app/dist -czf "$ARCHIVE" .
+          echo "archive=$ARCHIVE" >> "$GITHUB_OUTPUT"
+          echo "Interface $VERSION · $COMMIT · build $BUILD · empreinte native $FP"
+
+      - name: Signature (minisign)
+        if: steps.keys.outputs.ok == 'true'
+        working-directory: app
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npx tauri signer sign "../${{ steps.pack.outputs.archive }}"
+
+      - name: Publication dans la release « frontend-latest »
+        if: steps.keys.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE: ${{ steps.pack.outputs.archive }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          URL="https://github.com/${REPO}/releases/download/${TAG}/${ARCHIVE}"
+          SIG=$(cat "${ARCHIVE}.sig")
+          export URL SIG
+          node -e '
+            const info = JSON.parse(require("fs").readFileSync("info.json", "utf8"));
+            info.url = process.env.URL;
+            info.signature = process.env.SIG;
+            require("fs").writeFileSync("frontend.json", JSON.stringify(info, null, 2));
+          '
+          if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$REPO" --prerelease --latest=false --target "$GITHUB_SHA" \
+              --title "Interface — mise à jour instantanée" \
+              --notes "Publiée automatiquement par frontend-ota.yml. Ne pas supprimer : les applications installées y récupèrent la dernière interface."
+          fi
+          # D'abord l'archive, ensuite le manifeste qui la référence : jamais de manifeste orphelin.
+          gh release upload "$TAG" "$ARCHIVE" --repo "$REPO" --clobber
+          gh release upload "$TAG" frontend.json --repo "$REPO" --clobber
+          # Nettoyage des anciennes archives.
+          gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name' \
+            | grep -E '^frontend-[0-9]+\.tar\.gz$' | grep -vx "$ARCHIVE" \
+            | while read -r old; do gh release delete-asset "$TAG" "$old" --repo "$REPO" -y; done
+          echo "Publié : $URL"

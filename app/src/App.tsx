@@ -5,6 +5,7 @@ import { Onboarding } from "@/pages/Onboarding";
 import { LockScreen } from "@/pages/LockScreen";
 import { Shell } from "@/pages/Shell";
 import { ReauthProvider } from "@/components/Reauth";
+import { confirmFrontendBoot } from "@/lib/updates";
 
 /** Signale l'activité de l'utilisateur au cœur (verrouillage auto), au plus toutes les 20 s. */
 function useActivityPing(enabled: boolean) {
@@ -25,6 +26,9 @@ function useActivityPing(enabled: boolean) {
 }
 
 export default function App() {
+  // L'interface s'affiche : confirme au cœur qu'une interface mise à jour depuis GitHub démarre bien
+  // (sinon le prochain lancement revient automatiquement à l'interface intégrée).
+  React.useEffect(confirmFrontendBoot, []);
   const [status, setStatus] = React.useState<VaultStatus | null>(null);
   const [profile, setProfile] = React.useState<Profile | null>(null);
   const [onboardingStep, setOnboardingStep] = React.useState<number | null>(null);

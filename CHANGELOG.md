@@ -2,6 +2,14 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
+## [2.5.0] — 2026-12-06
+
+### Mise à jour instantanée de l'interface depuis GitHub
+- **Interface mise à jour sans réinstaller** : chaque push sur `main` déclenche `frontend-ota.yml`, qui construit l'interface, la signe (clé minisign des mises à jour) et la publie dans la pré-release `frontend-latest`. L'application la télécharge, vérifie la signature et l'applique par simple rechargement (desktop et Android).
+- **Compatibilité garantie** : l'interface n'est appliquée que si elle a été construite pour le même code natif (empreinte SHA-256 de `src-tauri`, `crates`, commandes et droits) ; sinon la mise à jour complète reste nécessaire.
+- **Garde-fous** : signature obligatoire, build strictement croissant (pas de retour en arrière), archive bornée et chemins normalisés, démarrage surveillé avec retour automatique à l'interface intégrée si la nouvelle interface ne démarre pas, bouton « Revenir à l'interface intégrée ».
+- **Paramètres → Mises à jour** : nouvelle carte « Interface (mise à jour instantanée) » et option « Installer automatiquement les nouvelles versions de l'interface » (vérification au démarrage puis toutes les 30 minutes, bandeau « Recharger »).
+
 ## [2.4.0] — 2026-12-03
 
 ### Multi-comptes, OAuth 2.1 Supabase, Fiche Application et Gmail optionnel

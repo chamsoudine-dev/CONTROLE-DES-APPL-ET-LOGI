@@ -9,6 +9,8 @@ mod cmd_licenses;
 mod cmd_sync;
 mod cmd_track;
 mod cmd_vault;
+mod fingerprint;
+mod frontend_ota;
 mod state;
 
 use cc_core::crypto::KdfParams;
@@ -42,6 +44,9 @@ fn spawn_autolock(app: tauri::AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Interface servie depuis la dernière version installée depuis GitHub, sinon intégrée.
+    let mut context = tauri::generate_context!();
+    let ota = frontend_ota::install_assets(&mut context);
     let builder = tauri::Builder::default().plugin(tauri_plugin_notification::init());
     // Mises à jour signées (minisign) : toute mise à jour non signée par la clé embarquée est refusée.
     #[cfg(desktop)]
@@ -49,8 +54,23 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init());
     builder
-        .setup(|app| {
+        .manage(frontend_ota::OtaHandle(ota.clone()))
+        .setup(move |app| {
             let dir = app.path().app_data_dir()?;
+            // Interface installée chargée AVANT la création de la fenêtre (`create: false`).
+            let pubkey = app
+                .config()
+                .plugins
+                .0
+                .get("updater")
+                .and_then(|u| u.get("pubkey"))
+                .and_then(|k| k.as_str())
+                .unwrap_or_default()
+                .to_owned();
+            frontend_ota::load_at_startup(&ota, dir.join("frontend"), pubkey);
+            for w in &app.config().app.windows {
+                tauri::WebviewWindowBuilder::from_config(app.handle(), w)?.build()?;
+            }
             let vault = open_vault(dir).map_err(|e| e.to_string())?;
             app.manage(AppState::new(vault));
             spawn_autolock(app.handle().clone());
@@ -169,8 +189,13 @@ pub fn run() {
             cmd_licenses::revocations_publish,
             cmd_vault::device_integrity,
             cmd_vault::app_version,
+            frontend_ota::frontend_update_status,
+            frontend_ota::frontend_update_check,
+            frontend_ota::frontend_update_install,
+            frontend_ota::frontend_update_reset,
+            frontend_ota::frontend_boot_ok,
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("erreur au lancement de Control Center");
 }
 
@@ -219,6 +244,26 @@ mod tests {
         for e in u["endpoints"].as_array().unwrap() {
             assert!(e.as_str().unwrap().starts_with("https://"));
         }
+    }
+
+    #[test]
+    fn native_fingerprint_matches_ci_script() {
+        let (files, expected) = crate::fingerprint::TEST_VECTOR;
+        let files: Vec<(String, Vec<u8>)> = files
+            .iter()
+            .map(|(p, c)| ((*p).to_owned(), c.to_vec()))
+            .collect();
+        assert_eq!(crate::fingerprint::fingerprint_of(&files), expected);
+        assert_eq!(crate::frontend_ota::NATIVE_FINGERPRINT.len(), 64);
+    }
+
+    #[test]
+    fn main_window_is_created_after_frontend_loading() {
+        let conf: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        let w = &conf["app"]["windows"][0];
+        assert_eq!(w["label"], "main");
+        assert_eq!(w["create"], false, "créée dans setup, après frontend_ota");
     }
 
     #[test]

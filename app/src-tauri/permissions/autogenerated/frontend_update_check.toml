@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-frontend-update-check"
+description = "Enables the frontend_update_check command without any pre-configured scope."
+commands.allow = ["frontend_update_check"]
+
+[[permission]]
+identifier = "deny-frontend-update-check"
+description = "Denies the frontend_update_check command without any pre-configured scope."
+commands.deny = ["frontend_update_check"]

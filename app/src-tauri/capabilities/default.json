@@ -127,6 +127,11 @@
     "allow-account-disconnect",
     "allow-app-connection-get",
     "allow-app-link-project",
-    "allow-app-unlink-project"
+    "allow-app-unlink-project",
+    "allow-frontend-update-status",
+    "allow-frontend-update-check",
+    "allow-frontend-update-install",
+    "allow-frontend-update-reset",
+    "allow-frontend-boot-ok"
   ]
 }

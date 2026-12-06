@@ -165,6 +165,13 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - run: npm ci
         working-directory: app
+      - name: Clé publique de mise à jour (interface instantanée)
+        env:
+          PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+        run: |
+          if [ -n "$PUBKEY" ]; then
+            node -e "const f='app/src-tauri/tauri.conf.json';const c=require('./'+f);c.plugins.updater.pubkey=process.env.PUBKEY;require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+          fi
       - name: Build APK
         working-directory: app
         env:

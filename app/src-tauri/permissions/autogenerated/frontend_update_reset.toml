@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-frontend-update-reset"
+description = "Enables the frontend_update_reset command without any pre-configured scope."
+commands.allow = ["frontend_update_reset"]
+
+[[permission]]
+identifier = "deny-frontend-update-reset"
+description = "Denies the frontend_update_reset command without any pre-configured scope."
+commands.deny = ["frontend_update_reset"]

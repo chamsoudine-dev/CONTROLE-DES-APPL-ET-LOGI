@@ -16,6 +16,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
+sha2 = "0.10"
 
 [dependencies]
 tauri = { version = "2", features = [] }
@@ -28,6 +29,17 @@ tokio = { version = "1", features = ["time", "sync", "rt"] }
 time = { version = "0.3", features = ["formatting", "parsing"] }
 cc-license = { path = "../../crates/license" }
 cc-connectors = { path = "../../crates/connectors" }
+# Mises à jour de l'interface depuis GitHub (frontend_ota.rs) : mêmes crates que le plugin updater.
+minisign-verify = "0.3"
+flate2 = "1"
+tar = { version = "0.4", default-features = false }
+url = "2"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "http2"] }
+sha2 = "0.10"
+
+[dev-dependencies]
+flate2 = "1"
+tar = { version = "0.4", default-features = false }
 
 [target.'cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))'.dependencies]
 cc-core = { path = "../../crates/core", features = ["os-keyring"] }

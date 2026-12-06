@@ -110,3 +110,8 @@ account_disconnect
 app_connection_get
 app_link_project
 app_unlink_project
+frontend_update_status
+frontend_update_check
+frontend_update_install
+frontend_update_reset
+frontend_boot_ok

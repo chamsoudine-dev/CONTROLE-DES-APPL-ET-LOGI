@@ -27,7 +27,8 @@ import { GithubStep } from "./Onboarding";
 import { SettingsSearch } from "@/components/SettingsSearch";
 import { cn } from "@/lib/utils";
 import { getTheme, setTheme as saveTheme, type ThemeChoice } from "@/lib/theme";
-import { getAutoCheck, setAutoCheck } from "@/lib/updates";
+import { getAutoApplyUi, getAutoCheck, setAutoApplyUi, setAutoCheck } from "@/lib/updates";
+import { FrontendUpdateCard } from "@/components/FrontendUpdate";
 import { UpdateCard } from "@/components/UpdateCard";
 
 export function Settings({ onChanged }: { onChanged: () => void }) {
@@ -680,9 +681,11 @@ function BackupsSettings() {
 
 function UpdatesSettings() {
   const [auto, setAuto] = React.useState(getAutoCheck);
+  const [autoUi, setAutoUi] = React.useState(getAutoApplyUi);
   return (
     <div className="space-y-4">
       <UpdateCard />
+      <FrontendUpdateCard />
 
       <div className="space-y-3 border-t pt-4">
         <Field label="Rechercher les mises à jour au démarrage">
@@ -695,6 +698,20 @@ function UpdatesSettings() {
           />
           <p className="mt-1 text-xs text-muted-foreground">
             Quand une nouvelle version est publiée, un bandeau propose de l'installer. Rien n'est installé sans votre accord.
+          </p>
+        </Field>
+        <Field label="Installer automatiquement les nouvelles versions de l'interface">
+          <Switch
+            checked={autoUi}
+            disabled={!auto}
+            onCheckedChange={(v) => {
+              setAutoUi(v);
+              setAutoApplyUi(v);
+            }}
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            Les modifications de l'interface publiées sur GitHub sont téléchargées et vérifiées (signature) en
+            arrière-plan ; un bandeau propose ensuite de recharger. Vérification au démarrage puis toutes les 30 minutes.
           </p>
         </Field>
       </div>
