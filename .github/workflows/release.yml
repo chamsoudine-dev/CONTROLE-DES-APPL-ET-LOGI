@@ -149,7 +149,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         with:
           # Le paquet par défaut « tools » n'existe plus dans le SDK : sdkmanager échouait.
           packages: platform-tools
