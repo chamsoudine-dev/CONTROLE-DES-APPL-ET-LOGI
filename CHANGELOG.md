@@ -2,7 +2,7 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
-## [Non publié]
+## [2.5.0] — 2026-12-06
 
 ### Mise à jour instantanée de l'interface depuis GitHub
 - **Interface mise à jour sans réinstaller** : chaque push sur `main` déclenche `frontend-ota.yml`, qui construit l'interface, la signe (clé minisign des mises à jour) et la publie dans la pré-release `frontend-latest`. L'application la télécharge, vérifie la signature et l'applique par simple rechargement (desktop et Android).

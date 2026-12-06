@@ -10,7 +10,7 @@ rust-version.workspace = true
 workspace = true
 
 [dependencies]
-cc-license = { path = "../../crates/license", version = "2.4.0" }
+cc-license = { path = "../../crates/license", version = "2.5.0" }
 time = "0.3"
 
 [dev-dependencies]
