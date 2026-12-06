@@ -51,6 +51,36 @@ Sans clé configurée, la CI produit quand même les installateurs, mais aucune 
 3. Dans l'app : Paramètres → Mises à jour → Vérifier → « Mettre à jour » → redémarrage sur 1.0.1.
 4. Contre-test : remplacer un artefact de la release par un fichier modifié → l'installation est refusée.
 
+## Mise à jour instantanée de l'interface (sans nouvelle release)
+
+Les modifications de l'**interface** (`app/src`, `app/index.html`, styles…) n'exigent plus de
+release : il suffit de pousser sur `main`.
+
+1. `.github/workflows/frontend-ota.yml` vérifie (lint, types, tests), construit l'interface, y ajoute
+   `cc-frontend.json` (build = date du commit, commit, version, empreinte native), l'archive en
+   `frontend-<build>.tar.gz`, la signe avec `TAURI_SIGNING_PRIVATE_KEY` et publie l'archive puis
+   `frontend.json` dans la pré-release **`frontend-latest`** (ne pas la supprimer).
+2. Dans l'application (Paramètres → Mises à jour, ou automatiquement au démarrage puis toutes les
+   30 min), le cœur Rust télécharge `frontend.json` et l'archive (hôtes GitHub uniquement, HTTPS),
+   vérifie la signature avec la clé publique embarquée, puis sert la nouvelle interface à la place
+   de l'interface intégrée. Un rechargement de la fenêtre suffit.
+
+Conditions d'application :
+
+- **Même code natif** : l'empreinte `scripts/native-fingerprint.mjs` (identique à
+  `app/src-tauri/src/fingerprint.rs`, calculée par `build.rs`) couvre `app/src-tauri/src`,
+  `capabilities`, `commands.txt`, `build.rs`, les `Cargo.toml` et `crates/*/src`. Dès qu'un de ces
+  fichiers change, l'interface publiée est refusée par les binaires existants : publiez une release
+  `vX.Y.Z` (mise à jour complète).
+- `tauri.conf.json` (CSP, fenêtres) n'est pas couvert : une modification de la CSP nécessaire à
+  l'interface doit aussi passer par une release.
+- Build strictement plus récent que l'interface intégrée et que l'interface déjà installée.
+- Démarrage surveillé : si la nouvelle interface ne confirme pas son démarrage
+  (`frontend_boot_ok`), le lancement suivant revient à l'interface intégrée et ce build est écarté.
+
+Sans le secret `TAURI_SIGNING_PRIVATE_KEY` et la variable `TAURI_UPDATER_PUBKEY`, rien n'est publié
+et les applications refusent toute interface (comportement sûr).
+
 ## Signature de code des installateurs (comptes et coûts indicatifs, 2026)
 
 | Plateforme | Ce qu'il faut | Coût | Secrets CI |

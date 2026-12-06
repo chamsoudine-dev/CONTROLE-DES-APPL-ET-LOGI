@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-frontend-boot-ok"
+description = "Enables the frontend_boot_ok command without any pre-configured scope."
+commands.allow = ["frontend_boot_ok"]
+
+[[permission]]
+identifier = "deny-frontend-boot-ok"
+description = "Denies the frontend_boot_ok command without any pre-configured scope."
+commands.deny = ["frontend_boot_ok"]
