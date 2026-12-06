@@ -124,8 +124,8 @@ jobs:
           # D'abord l'archive, ensuite le manifeste qui la référence : jamais de manifeste orphelin.
           gh release upload "$TAG" "$ARCHIVE" --repo "$REPO" --clobber
           gh release upload "$TAG" frontend.json --repo "$REPO" --clobber
-          # Nettoyage des anciennes archives.
-          gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name' \
-            | grep -E '^frontend-[0-9]+\.tar\.gz$' | grep -vx "$ARCHIVE" \
-            | while read -r old; do gh release delete-asset "$TAG" "$old" --repo "$REPO" -y; done
+          # Nettoyage des anciennes archives (aucune au premier passage : grep ne doit pas faire échouer).
+          OLD=$(gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name' \
+            | grep -E '^frontend-[0-9]+\.tar\.gz$' | grep -vx "$ARCHIVE" || true)
+          for old in $OLD; do gh release delete-asset "$TAG" "$old" --repo "$REPO" -y; done
           echo "Publié : $URL"
