@@ -2,6 +2,17 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
+## [2.6.0] — 2026-12-07
+
+### Dépôt : workflows, exécutions, releases et fichiers ; Vercel sans identifiants à recopier
+- **Section Dépôt en onglets** (Activité, Workflows, Exécutions, Releases, Fichiers) avec un sélecteur de branche commun.
+- **Workflows** : liste des workflows du dépôt ; ceux qui acceptent `workflow_dispatch` se lancent depuis un formulaire généré à partir de leurs champs (listes, booléens, valeurs par défaut, champs requis) ; les autres expliquent comment les rendre lançables.
+- **Exécutions** : statut en direct (actualisation automatique pendant qu'une exécution tourne), détail des jobs et de l'étape en échec, « Relancer les échecs », « Tout relancer », « Annuler ».
+- **Releases** : version suivante proposée (correctif / mineure / majeure), branche de départ, notes générées depuis les commits, pré-version, brouillon, contrôle des tags existants.
+- **Fichiers** : explorateur par branche, éditeur, aperçu des changements ligne à ligne, envoi direct ou sur une nouvelle branche avec pull request, création et suppression de fichiers. Nouveau droit **« Modifier le code (fichiers) »**, désactivé par défaut (activation avec ré-authentification), et conflits détectés si le fichier a changé entre-temps.
+- **Vercel** : seul le jeton est demandé ; « Trouver mes projets » liste les projets (compte et équipes) et présélectionne celui relié au dépôt GitHub de l'application.
+- **Fiche application** : bouton « Ajouter un service » pour relier un hébergeur ou une base à une application existante.
+
 ## [2.5.0] — 2026-12-06
 
 ### Mise à jour instantanée de l'interface depuis GitHub

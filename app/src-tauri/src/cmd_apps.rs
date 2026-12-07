@@ -270,6 +270,44 @@ pub async fn connector_resources(
     conn.list_resources().await
 }
 
+/// Lectures détaillées d'un connecteur (ex. workflows, exécutions, fichiers d'un dépôt GitHub).
+/// Lecture seule : exige uniquement le droit « Voir ».
+#[tauri::command]
+pub async fn connector_query(
+    state: State<'_, AppState>,
+    connector_id: String,
+    kind: String,
+    params: serde_json::Value,
+) -> CmdResult<serde_json::Value> {
+    limit(&kind, 64)?;
+    if params.to_string().len() > 8 * 1024 {
+        return Err(CoreError::Validation("paramètres trop volumineux".into()));
+    }
+    let (row, conn) = load_connector(&state, &connector_id).await?;
+    {
+        let v = state.vault.lock();
+        apps::authorize(
+            v.session()?,
+            &row.app_id,
+            Action::View,
+            cc_core::policy::Role::Owner,
+        )?;
+    }
+    conn.query(&kind, &params).await
+}
+
+/// Projets Vercel accessibles avec un jeton : l'utilisateur choisit au lieu de recopier des IDs.
+#[tauri::command]
+pub async fn vercel_discover(
+    state: State<'_, AppState>,
+    secret: String,
+) -> CmdResult<Vec<cc_connectors::vercel::DiscoveredProject>> {
+    state.vault.lock().session()?;
+    limit(&secret, 4 * 1024)?;
+    cc_connectors::vercel::discover(cc_connectors::vercel::API, SecretValue::new(secret.trim()))
+        .await
+}
+
 #[tauri::command]
 pub async fn connector_actions(
     state: State<'_, AppState>,
@@ -287,7 +325,13 @@ pub async fn action_prepare(
     action: String,
     params: serde_json::Value,
 ) -> CmdResult<Prepared> {
-    if params.to_string().len() > 64 * 1024 {
+    // Un fichier envoyé depuis l'onglet « Fichiers » peut peser jusqu'à 1 Mo.
+    let max = if action == "commit_file" {
+        cc_connectors::github_repo::MAX_EDITABLE + 64 * 1024
+    } else {
+        64 * 1024
+    };
+    if params.to_string().len() > max {
         return Err(CoreError::Validation("paramètres trop volumineux".into()));
     }
     let (row, conn) = load_connector(&state, &connector_id).await?;

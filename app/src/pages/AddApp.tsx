@@ -12,15 +12,10 @@ import {
   type TestReport,
 } from "@/lib/api";
 import { Alert, Badge, Button, Card, Field, Input, Select, Spinner, Textarea } from "@/components/ui";
+import { ServiceEditor, type ServiceDraft } from "@/components/ServiceEditor";
 import { useReauth } from "@/components/Reauth";
 import type { PageProps } from "./registry";
 
-interface ServiceDraft {
-  provider: ProviderId;
-  config: Record<string, string>;
-  secret: string;
-  report: TestReport | null;
-}
 
 const CATEGORIES: { id: string; label: string; providers: ProviderId[] }[] = [
   { id: "hosting", label: "Hébergement", providers: ["vercel", "netlify", "cloudflare"] },
@@ -192,7 +187,7 @@ export function AddAppPage({ nav }: PageProps) {
                 })()}
               </div>
             )}
-            <ServicesStep catalog={catalog} services={services} setServices={setServices} info={info} onTest={testService} />
+            <ServicesStep catalog={catalog} services={services} setServices={setServices} info={info} onTest={testService} repo={repo} />
           </div>
         )}
         {step === 3 && (
@@ -236,12 +231,14 @@ function ServicesStep({
   setServices,
   info,
   onTest,
+  repo,
 }: {
   catalog: ProviderInfo[];
   services: ServiceDraft[];
   setServices: React.Dispatch<React.SetStateAction<ServiceDraft[]>>;
   info: (p: ProviderId) => ProviderInfo | undefined;
   onTest: (i: number) => void;
+  repo: string;
 }) {
   const [cat, setCat] = React.useState("hosting");
   const [prov, setProv] = React.useState<ProviderId>("vercel");
@@ -264,49 +261,16 @@ function ServicesStep({
       {services.map((s, i) => {
         const pi = info(s.provider);
         if (!pi) return null;
-        const set = (k: string, v: string) => setServices((all) => all.map((x, j) => (j === i ? { ...x, config: { ...x.config, [k]: v }, report: null } : x)));
         return (
-          <div key={i} className="space-y-3 rounded-md border p-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold">{pi.label}</h3>
-              <button className="text-xs text-destructive" onClick={() => setServices((all) => all.filter((_, j) => j !== i))}>retirer</button>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {pi.fields.map((f) => (
-                <Field key={f.key} label={`${f.label}${f.required ? " *" : ""}`} hint={f.help}>
-                  {f.options.length > 0 ? (
-                    <Select value={s.config[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)}>
-                      <option value="">—</option>
-                      {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
-                    </Select>
-                  ) : (
-                    <Input value={s.config[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)} />
-                  )}
-                </Field>
-              ))}
-            </div>
-            <Field label={pi.secret_label} hint={pi.secret_help}>
-              {s.provider === "firebase" ? (
-                <Textarea rows={3} value={s.secret} onChange={(e) => setServices((all) => all.map((x, j) => (j === i ? { ...x, secret: e.target.value, report: null } : x)))} placeholder='{"type":"service_account",…}' />
-              ) : (
-                <Input type="password" value={s.secret} onChange={(e) => setServices((all) => all.map((x, j) => (j === i ? { ...x, secret: e.target.value, report: null } : x)))} />
-              )}
-            </Field>
-            <details className="text-xs">
-              <summary className="cursor-pointer text-muted-foreground">Permissions recommandées (minimales)</summary>
-              <ul className="mt-2 space-y-1">
-                {pi.permissions.map((p) => (
-                  <li key={p.scope + p.access}><Badge tone={p.access === "read" ? "muted" : "warning"}>{p.access === "read" ? "Lecture" : "Écriture"}</Badge> <code>{p.scope}</code> — {p.reason}</li>
-                ))}
-              </ul>
-            </details>
-            <div className="flex items-center gap-3">
-              <Button size="sm" variant="outline" onClick={() => onTest(i)}>Tester la clé et ses permissions</Button>
-              {s.report && (s.report.ok ? <Badge tone="success">✓ valide{s.report.identity ? ` · ${s.report.identity}` : ""}</Badge> : <Badge tone="destructive">✗ échec</Badge>)}
-              {s.report && <span className="text-xs">lecture {s.report.can_read ? "✓" : "✗"} · écriture {s.report.can_write ? "✓" : "✗"}</span>}
-            </div>
-            {s.report?.warnings.map((w) => <Alert key={w} tone={s.report?.too_powerful ? "warning" : "muted"}>{w}</Alert>)}
-          </div>
+          <ServiceEditor
+            key={i}
+            draft={s}
+            info={pi}
+            repo={repo || null}
+            onChange={(d) => setServices((all) => all.map((x, j) => (j === i ? d : x)))}
+            onTest={() => onTest(i)}
+            onRemove={() => setServices((all) => all.filter((_, j) => j !== i))}
+          />
         );
       })}
     </div>

@@ -14,6 +14,7 @@ import { Alert, Badge, Button, Card, CardTitle, Empty, Input, Modal } from "@/co
 import { PermissionMatrix } from "@/components/PermissionMatrix";
 import { useAction } from "@/components/ActionDialog";
 import { useReauth } from "@/components/Reauth";
+import { AddServiceButton } from "@/components/AddServiceDialog";
 import { appSections } from "./appSections";
 import type { PageProps } from "./registry";
 
@@ -48,6 +49,7 @@ export function AppDetailPage({ nav, appId }: PageProps) {
           <p className="text-sm text-muted-foreground">{app.description}</p>
         </div>
         <Badge tone={modeTone}>{app.access_mode === "read_only" ? "Lecture seule" : app.access_mode === "read_write" ? "Lecture-écriture" : "Désactivé"}</Badge>
+        <AddServiceButton appId={app.id} repo={app.repo} onAdded={load} />
         <Button variant="outline" size="sm" onClick={() => nav.go("keys", app.id)}>Clés & variables</Button>
         <Button
           variant="destructive"

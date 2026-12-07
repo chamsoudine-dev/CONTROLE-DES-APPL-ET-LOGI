@@ -151,13 +151,17 @@ impl GitHub {
         *self.rate.lock().expect("verrou quota")
     }
 
+    pub(crate) fn repo_name(&self) -> Result<&str> {
+        self.repo()
+    }
+
     fn repo(&self) -> Result<&str> {
         self.repo
             .as_deref()
             .ok_or_else(|| CoreError::Validation("aucun dépôt associé".into()))
     }
 
-    async fn call(
+    pub(crate) async fn call(
         &self,
         method: Method,
         path: &str,
@@ -603,7 +607,7 @@ impl Connector for GitHub {
                 "workflow_dispatch",
                 "Déclencher un workflow",
                 Action::Release,
-                "Lance un workflow GitHub Actions (workflow, ref)",
+                "Lance un workflow GitHub Actions (workflow, ref, inputs)",
             ),
             ActionSpec::new(
                 "create_release",
@@ -615,9 +619,38 @@ impl Connector for GitHub {
                 "rerun_workflow",
                 "Relancer une exécution",
                 Action::Redeploy,
-                "Relance une exécution GitHub Actions (run_id)",
+                "Relance une exécution GitHub Actions (run_id, failed_only)",
+            ),
+            ActionSpec::new(
+                "cancel_run",
+                "Annuler une exécution",
+                Action::Release,
+                "Arrête une exécution GitHub Actions en cours (run_id)",
+            ),
+            ActionSpec::new(
+                "commit_file",
+                "Envoyer un fichier",
+                Action::EditCode,
+                "Crée ou modifie un fichier du dépôt (commit), éventuellement sur une nouvelle branche + pull request",
+            ),
+            ActionSpec::new(
+                "delete_file",
+                "Supprimer un fichier",
+                Action::EditCode,
+                "Supprime un fichier du dépôt (commit)",
             ),
         ]
+    }
+
+    fn preview(&self, action: &str, params: &serde_json::Value) -> Result<String> {
+        if !self.actions().iter().any(|a| a.id == action) {
+            return Err(CoreError::Validation(format!("action inconnue : {action}")));
+        }
+        Ok(crate::github_repo::preview(action, params).unwrap_or_else(|| action.to_owned()))
+    }
+
+    async fn query(&self, kind: &str, params: &serde_json::Value) -> Result<serde_json::Value> {
+        self.repo_query(kind, params).await
     }
 
     async fn execute(&self, action: &str, params: &serde_json::Value) -> Result<serde_json::Value> {
@@ -626,43 +659,71 @@ impl Connector for GitHub {
         match action {
             "workflow_dispatch" => {
                 let wf = safe_segment(param(params, "workflow")?)?;
-                let git_ref = param(params, "ref")?;
-                self.call(
-                    Method::POST,
-                    &format!("/repos/{o}/{n}/actions/workflows/{wf}/dispatches"),
-                    Some(&serde_json::json!({"ref": git_ref})),
-                    &[],
-                )
-                .await?
-                .ok()?;
+                let git_ref = crate::github_repo::valid_branch(param(params, "ref")?)?;
+                let mut body = serde_json::json!({"ref": git_ref});
+                if let Some(inputs) = params.get("inputs").and_then(|v| v.as_object()) {
+                    if !inputs.is_empty() {
+                        body["inputs"] = serde_json::Value::Object(inputs.clone());
+                    }
+                }
+                let r = self
+                    .call(
+                        Method::POST,
+                        &format!("/repos/{o}/{n}/actions/workflows/{wf}/dispatches"),
+                        Some(&body),
+                        &[],
+                    )
+                    .await?;
+                if r.status.as_u16() == 422 {
+                    return Err(CoreError::Validation(
+                        "GitHub refuse : ce workflow n'a pas de déclencheur « workflow_dispatch » sur cette branche, ou un champ requis manque".into(),
+                    ));
+                }
+                r.ok()?;
                 Ok(serde_json::json!({"dispatched": true}))
             }
             "create_release" => {
                 let tag = param(params, "tag")?;
+                let flag = |k: &str| {
+                    params
+                        .get(k)
+                        .and_then(serde_json::Value::as_bool)
+                        .unwrap_or(false)
+                };
                 let body = serde_json::json!({
                     "tag_name": tag,
-                    "target_commitish": params.get("target").and_then(|v| v.as_str()).unwrap_or("main"),
-                    "name": params.get("name").and_then(|v| v.as_str()).unwrap_or(tag),
+                    "target_commitish": params.get("target").and_then(|v| v.as_str()).filter(|s| !s.is_empty()).unwrap_or("main"),
+                    "name": params.get("name").and_then(|v| v.as_str()).filter(|s| !s.is_empty()).unwrap_or(tag),
                     "body": params.get("body").and_then(|v| v.as_str()).unwrap_or(""),
-                    "draft": false, "prerelease": false
+                    "draft": flag("draft"), "prerelease": flag("prerelease"),
+                    "generate_release_notes": flag("generate_release_notes"),
                 });
-                let v: serde_json::Value = self
+                let r = self
                     .call(
                         Method::POST,
                         &format!("/repos/{o}/{n}/releases"),
                         Some(&body),
                         &[],
                     )
-                    .await?
-                    .ok()?
-                    .json()?;
+                    .await?;
+                if r.status.as_u16() == 422 {
+                    return Err(CoreError::Validation(format!(
+                        "GitHub refuse la release : le tag « {tag} » a peut-être déjà une release"
+                    )));
+                }
+                let v: serde_json::Value = r.ok()?.json()?;
                 Ok(serde_json::json!({"url": v["html_url"], "id": v["id"]}))
             }
             "rerun_workflow" => {
                 let run = safe_segment(param(params, "run_id")?)?;
+                let failed = params
+                    .get("failed_only")
+                    .and_then(serde_json::Value::as_bool)
+                    .unwrap_or(false);
+                let suffix = if failed { "rerun-failed-jobs" } else { "rerun" };
                 self.call(
                     Method::POST,
-                    &format!("/repos/{o}/{n}/actions/runs/{run}/rerun"),
+                    &format!("/repos/{o}/{n}/actions/runs/{run}/{suffix}"),
                     None,
                     &[],
                 )
@@ -670,6 +731,20 @@ impl Connector for GitHub {
                 .ok()?;
                 Ok(serde_json::json!({"rerun": true}))
             }
+            "cancel_run" => {
+                let run = safe_segment(param(params, "run_id")?)?;
+                self.call(
+                    Method::POST,
+                    &format!("/repos/{o}/{n}/actions/runs/{run}/cancel"),
+                    None,
+                    &[],
+                )
+                .await?
+                .ok()?;
+                Ok(serde_json::json!({"cancelled": true}))
+            }
+            "commit_file" => self.commit_file(params).await,
+            "delete_file" => self.delete_file(params).await,
             _ => Err(CoreError::Validation(format!("action inconnue : {action}"))),
         }
     }
@@ -956,7 +1031,7 @@ mod tests {
             .mount(&s)
             .await;
         let g = gh(&s, Some("me/app"));
-        assert_eq!(g.actions().len(), 3);
+        assert_eq!(g.actions().len(), 6);
         g.execute(
             "workflow_dispatch",
             &serde_json::json!({"workflow":"ci.yml","ref":"main"}),
