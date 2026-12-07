@@ -1,5 +1,16 @@
 # Distribution, signature et mises à jour
 
+## Dépôts : code privé, distribution publique
+
+- **Ce dépôt** (code, workflows, secrets) : peut être **privé**.
+- **`chamsoudine-dev/control-center-releases`** (public) : reçoit les installateurs, `latest.json`
+  et la pré-release `frontend-latest`. C'est là que les applications installées cherchent leurs
+  mises à jour (`tauri.conf.json` → `plugins.updater.endpoints`, `frontend_ota.rs` → `MANIFEST_URL`).
+- Secret **`RELEASES_TOKEN`** : jeton GitHub limité à `control-center-releases`, permission
+  « Contents : Read and write ». Sans lui, `release.yml` s'arrête avec un message clair et
+  `frontend-ota.yml` ne publie rien.
+- Aucune archive du code source n'est publiée.
+
 ## Publier une version
 
 ```bash

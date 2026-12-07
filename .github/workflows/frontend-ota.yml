@@ -1,8 +1,9 @@
 name: Interface (mise à jour instantanée)
 
 # À chaque push sur main, l'interface (app/src…) est construite, signée avec la clé minisign des
-# mises à jour, puis publiée dans la release GitHub `frontend-latest` (pré-version : elle ne
-# remplace jamais la « dernière release » utilisée par les mises à jour complètes).
+# mises à jour, puis publiée dans la release `frontend-latest` du dépôt PUBLIC de distribution
+# chamsoudine-dev/control-center-releases (pré-version : elle ne remplace jamais la « dernière
+# release » utilisée par les mises à jour complètes). Secret requis : RELEASES_TOKEN.
 # Les applications installées la téléchargent depuis Paramètres → Mises à jour (ou automatiquement)
 # et l'appliquent sans réinstallation, À CONDITION que le code natif (Rust) soit identique à celui
 # de leur binaire (empreinte `scripts/native-fingerprint.mjs`). Sinon, une release vX.Y.Z est requise.
@@ -43,12 +44,13 @@ jobs:
         id: keys
         env:
           HAS_PRIVATE: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+          HAS_RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN != '' }}
           PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
         run: |
-          if [ "$HAS_PRIVATE" = "true" ] && [ -n "$PUBKEY" ]; then
+          if [ "$HAS_PRIVATE" = "true" ] && [ -n "$PUBKEY" ] && [ "$HAS_RELEASES_TOKEN" = "true" ]; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::TAURI_SIGNING_PRIVATE_KEY / TAURI_UPDATER_PUBKEY absents : interface non publiée (les applications refusent toute interface non signée)."
+            echo "::warning::TAURI_SIGNING_PRIVATE_KEY, TAURI_UPDATER_PUBKEY ou RELEASES_TOKEN absent : interface non publiée (les applications refusent toute interface non signée)."
             echo "ok=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -102,9 +104,9 @@ jobs:
       - name: Publication dans la release « frontend-latest »
         if: steps.keys.outputs.ok == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
           ARCHIVE: ${{ steps.pack.outputs.archive }}
-          REPO: ${{ github.repository }}
+          REPO: chamsoudine-dev/control-center-releases
         run: |
           set -euo pipefail
           URL="https://github.com/${REPO}/releases/download/${TAG}/${ARCHIVE}"
@@ -117,7 +119,7 @@ jobs:
             require("fs").writeFileSync("frontend.json", JSON.stringify(info, null, 2));
           '
           if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-            gh release create "$TAG" --repo "$REPO" --prerelease --latest=false --target "$GITHUB_SHA" \
+            gh release create "$TAG" --repo "$REPO" --prerelease --latest=false --target main \
               --title "Interface — mise à jour instantanée" \
               --notes "Publiée automatiquement par frontend-ota.yml. Ne pas supprimer : les applications installées y récupèrent la dernière interface."
           fi

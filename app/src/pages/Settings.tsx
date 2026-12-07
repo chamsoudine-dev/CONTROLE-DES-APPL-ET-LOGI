@@ -861,12 +861,12 @@ function AboutSettings({ version }: { version: AppVersion }) {
         <p><b>Application :</b> Centre de contrôle local-first pour applications</p>
         <p><b>Architecture :</b> React / TypeScript / Tauri 2 / Rust</p>
         <p><b>Chiffrement :</b> Argon2id + SQLCipher + XChaCha20-Poly1305</p>
-        <p><b>Licences :</b> MIT OR Apache-2.0</p>
+        <p><b>Licence :</b> logiciel propriétaire (contrat de licence fourni avec l'application) ; composants libres listés dans THIRD_PARTY_LICENSES.md</p>
       </div>
 
       <div className="space-y-2 text-sm pt-4 border-t">
-        <p><b>Dépôt :</b> <a href="https://github.com/chamsoudine-dev/Logiciel-" className="text-primary underline" target="_blank" rel="noopener">github.com/chamsoudine-dev/Logiciel-</a></p>
-        <p><b>Signaler une vulnérabilité :</b> <a href="https://github.com/chamsoudine-dev/Logiciel-/security/advisories/new" className="text-primary underline" target="_blank" rel="noopener">Security Advisories GitHub</a></p>
+        <p><b>Téléchargements et mises à jour :</b> <a href="https://github.com/chamsoudine-dev/control-center-releases/releases" className="text-primary underline" target="_blank" rel="noopener">github.com/chamsoudine-dev/control-center-releases</a></p>
+        <p><b>Signaler une vulnérabilité :</b> <a href="https://github.com/chamsoudine-dev/control-center-releases/security/advisories/new" className="text-primary underline" target="_blank" rel="noopener">Security Advisories GitHub</a> (en privé)</p>
       </div>
 
       <div className="space-y-2 text-xs text-muted-foreground pt-4 border-t">

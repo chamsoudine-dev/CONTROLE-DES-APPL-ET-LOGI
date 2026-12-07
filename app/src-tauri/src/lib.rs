@@ -276,6 +276,19 @@ mod tests {
         assert_eq!(crate::frontend_ota::NATIVE_FINGERPRINT.len(), 64);
     }
 
+    /// Mises à jour complètes et de l'interface viennent du même dépôt public de distribution
+    /// (le dépôt du code peut ainsi rester privé).
+    #[test]
+    fn updates_come_from_public_distribution_repo() {
+        const REPO: &str = "https://github.com/chamsoudine-dev/control-center-releases/releases/";
+        let conf: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        for e in conf["plugins"]["updater"]["endpoints"].as_array().unwrap() {
+            assert!(e.as_str().unwrap().starts_with(REPO), "{e}");
+        }
+        assert!(crate::frontend_ota::MANIFEST_URL.starts_with(REPO));
+    }
+
     #[test]
     fn main_window_is_created_after_frontend_loading() {
         let conf: serde_json::Value =

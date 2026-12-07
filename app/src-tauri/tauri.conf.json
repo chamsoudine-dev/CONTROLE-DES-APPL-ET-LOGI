@@ -65,7 +65,7 @@
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://github.com/chamsoudine-dev/CONTROLE-DES-APPL-ET-LOGI/releases/latest/download/latest.json"
+        "https://github.com/chamsoudine-dev/control-center-releases/releases/latest/download/latest.json"
       ],
       "pubkey": "",
       "requireSignedVersion": true,

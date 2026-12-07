@@ -1,7 +1,9 @@
 name: Release
 
-# Une release est produite à chaque tag vX.Y.Z : installateurs Windows, macOS, Linux, Android,
-# archive du code source, et `latest.json` (mises à jour signées).
+# Une release est produite à chaque tag vX.Y.Z : installateurs Windows, macOS, Linux, Android et
+# `latest.json` (mises à jour signées), publiés dans le dépôt PUBLIC de distribution
+# (RELEASES_REPO). Le code source n'y est jamais publié : ce dépôt-ci peut rester privé.
+# Secret requis : RELEASES_TOKEN (jeton limité à RELEASES_REPO, « Contents : Read and write »).
 on:
   push:
     tags: ["v*.*.*"]
@@ -16,6 +18,7 @@ permissions:
 
 env:
   TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  RELEASES_REPO: chamsoudine-dev/control-center-releases
   # Version commerciale : clé(s) publique(s) de licence du vendeur et identifiant du produit
   # « Control Center » (Licences → Produits). Absentes : aucune activation exigée.
   CC_ACTIVATION_PUBKEYS: ${{ vars.CC_ACTIVATION_PUBKEYS }}
@@ -25,7 +28,7 @@ env:
 
 jobs:
   create-release:
-    name: Créer la release (brouillon) + archive source
+    name: Créer la release (brouillon) dans le dépôt de distribution
     runs-on: ubuntu-22.04
     outputs:
       release_id: ${{ steps.rel.outputs.id }}
@@ -33,28 +36,30 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
+      - name: Jeton de publication présent ?
+        env:
+          HAS_TOKEN: ${{ secrets.RELEASES_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "::error::Secret RELEASES_TOKEN absent : impossible de publier dans $RELEASES_REPO (voir docs/vendre.md)."
+            exit 1
+          fi
       - name: Notes de version (extraites du CHANGELOG)
         run: |
           awk '/^## \[/{n++} n==1' CHANGELOG.md > notes.md || true
-          [ -s notes.md ] || echo "Voir CHANGELOG.md" > notes.md
+          [ -s notes.md ] || echo "Voir les notes de version." > notes.md
       - name: Brouillon de release
         id: rel
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
         run: |
-          ID=$(gh release view "$TAG" --json databaseId --jq .databaseId 2>/dev/null || true)
+          ID=$(gh release view "$TAG" --repo "$RELEASES_REPO" --json databaseId --jq .databaseId 2>/dev/null || true)
           if [ -z "$ID" ]; then
-            ID=$(gh api "repos/${{ github.repository }}/releases" -f tag_name="$TAG" -f name="Control Center $TAG" -F draft=true -f body="$(cat notes.md)" --jq .id)
+            ID=$(gh api "repos/$RELEASES_REPO/releases" -f tag_name="$TAG" -f name="Control Center $TAG" -F draft=true -f body="$(cat notes.md)" --jq .id)
           fi
           echo "Release id = $ID"
           test -n "$ID" || { echo "::error::Release $TAG introuvable"; exit 1; }
           echo "id=$ID" >> "$GITHUB_OUTPUT"
-      - name: Archive ZIP du code source complet
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git archive --format=zip --prefix="control-center-${TAG}/" -o "control-center-${TAG}-source.zip" HEAD
-          gh release upload "$TAG" "control-center-${TAG}-source.zip" --clobber
 
   desktop:
     name: Desktop (${{ matrix.name }})
@@ -131,13 +136,16 @@ jobs:
           fi
       - uses: tauri-apps/tauri-action@v0
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          # Publication dans le dépôt de distribution (jeton dédié).
+          GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}
           # Mises à jour (minisign)
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           # Signature macOS : variables APPLE_* exportées par l'étape précédente, seulement si les secrets existent
         with:
           projectPath: app
+          owner: chamsoudine-dev
+          repo: control-center-releases
           releaseId: ${{ needs.create-release.outputs.release_id }}
           tagName: ${{ env.TAG }}
           includeUpdaterJson: true
@@ -189,7 +197,7 @@ jobs:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
         run: |
           set -e
           APK=$(find app/src-tauri/gen/android/app/build/outputs/apk -name "*release*.apk" | head -1)
@@ -204,7 +212,7 @@ jobs:
             "$BT/apksigner" sign --ks test.jks --ks-pass pass:android --out "Control-Center_${TAG#v}_android-test-signed.apk" aligned.apk
           fi
           "$BT/apksigner" verify Control-Center_*.apk
-          gh release upload "$TAG" Control-Center_*.apk --clobber
+          gh release upload "$TAG" Control-Center_*.apk --clobber --repo "$RELEASES_REPO"
 
   ios:
     name: iOS (préparation)
@@ -235,5 +243,5 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release edit "$TAG" --draft=false --repo "${{ github.repository }}"
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: gh release edit "$TAG" --draft=false --latest --repo "$RELEASES_REPO"

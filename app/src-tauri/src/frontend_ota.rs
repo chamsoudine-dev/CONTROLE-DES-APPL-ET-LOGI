@@ -31,7 +31,7 @@ use tauri::utils::assets::{AssetKey, AssetsIter, CspHash};
 use tauri::{Manager, Runtime};
 
 /// Manifeste de la dernière interface publiée par la CI.
-pub const MANIFEST_URL: &str = "https://github.com/chamsoudine-dev/CONTROLE-DES-APPL-ET-LOGI/releases/download/frontend-latest/frontend.json";
+pub const MANIFEST_URL: &str = "https://github.com/chamsoudine-dev/control-center-releases/releases/download/frontend-latest/frontend.json";
 /// Hôtes autorisés pour le manifeste, l'archive et leurs redirections.
 const ALLOWED_HOSTS: &[&str] = &[
     "github.com",

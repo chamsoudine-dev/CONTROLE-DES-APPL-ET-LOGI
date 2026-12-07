@@ -13,6 +13,15 @@ Ce guide s'adresse au vendeur (vous). L'acheteur, lui, suit `docs/guide-acheteur
 - **Les clés de licence** se créent dans votre propre Control Center (page **Licences**) et se
   livrent à l'acheteur après paiement (Chariow ou autre).
 
+## 0. Les deux dépôts (une seule fois)
+
+1. Le dépôt public `chamsoudine-dev/control-center-releases` existe (il ne contient qu'un README).
+2. Secret `RELEASES_TOKEN` dans **ce** dépôt : jeton GitHub limité à `control-center-releases`,
+   permission « Contents : Read and write », avec une expiration (pensez à le renouveler).
+   ```powershell
+   gh secret set RELEASES_TOKEN --repo chamsoudine-dev/CONTROLE-DES-APPL-ET-LOGI
+   ```
+
 ## 1. Préparer les licences (une seule fois), AVANT la première version de vente
 
 > ⚠️ Votre propre Control Center demandera, lui aussi, une licence dès qu'il passera à la version de
@@ -52,9 +61,21 @@ Ces valeurs ne sont pas secrètes : elles permettent seulement de *vérifier* un
 ## 2. Publier une version de vente
 
 Comme d'habitude : fusion dans `main` puis tag `vX.Y.Z`. La construction embarque automatiquement
-les deux variables ci-dessus. Les installateurs sont publiés dans `control-center-releases`.
+les variables ci-dessus. Les installateurs sont publiés dans `control-center-releases`.
 
-À la première version de vente, votre application vous demandera votre licence (étape 1.3).
+### Première fois (passage à la 2.7.0) : dans cet ordre
+
+1. Étapes 0 et 1 terminées (secret, variables, votre propre licence copiée).
+2. Fusion dans `main`, puis tag `v2.7.0` → la release apparaît dans `control-center-releases`.
+3. **Installez la 2.7.0 à la main, une seule fois** : votre 2.6.0 cherche ses mises à jour dans
+   l'ancien dépôt et ne la verra pas. Téléchargez `Control.Center_2.7.0_x64-setup.exe` depuis
+   `control-center-releases` et lancez-le : il remplace la 2.6.0, vos données sont conservées.
+4. Au démarrage, collez **votre licence** (étape 1.3).
+5. Vérifiez Paramètres → Mises à jour (licence, recherche de mise à jour).
+6. Passez ensuite **ce dépôt de code en privé** (Settings → General → Danger Zone → Change
+   visibility). Les mises à jour des clients continuent : elles viennent de `control-center-releases`.
+
+Les versions suivantes se mettent à jour toutes seules depuis l'application.
 
 ## 3. Mettre en vente (ex. Chariow)
 
