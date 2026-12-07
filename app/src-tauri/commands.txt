@@ -115,3 +115,5 @@ frontend_update_check
 frontend_update_install
 frontend_update_reset
 frontend_boot_ok
+connector_query
+vercel_discover

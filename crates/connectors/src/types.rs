@@ -204,6 +204,14 @@ pub trait Connector: Send + Sync {
             compact(params)
         ))
     }
+    /// Lectures détaillées propres au fournisseur (aucune écriture), ex. workflows ou fichiers
+    /// d'un dépôt GitHub.
+    async fn query(&self, kind: &str, _params: &serde_json::Value) -> Result<serde_json::Value> {
+        Err(cc_core::CoreError::Validation(format!(
+            "{} : lecture « {kind} » non prise en charge",
+            self.provider().label()
+        )))
+    }
     /// Exécute une action. N'est appelée qu'après autorisation, confirmation et ré-auth.
     async fn execute(&self, action: &str, params: &serde_json::Value) -> Result<serde_json::Value>;
 }

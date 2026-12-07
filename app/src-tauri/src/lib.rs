@@ -139,6 +139,8 @@ pub fn run() {
             cmd_apps::connector_remove,
             cmd_apps::connector_resources,
             cmd_apps::connector_actions,
+            cmd_apps::connector_query,
+            cmd_apps::vercel_discover,
             cmd_apps::action_prepare,
             cmd_apps::action_execute,
             cmd_apps::secrets_list,

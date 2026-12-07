@@ -13,6 +13,7 @@ pub mod custom;
 pub mod exec;
 pub mod firebase;
 pub mod github;
+pub mod github_repo;
 pub mod google_gmail;
 pub mod http;
 pub mod media;

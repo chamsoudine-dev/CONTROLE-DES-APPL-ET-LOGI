@@ -14,6 +14,77 @@ use std::time::Instant;
 
 pub const API: &str = "https://api.vercel.com";
 
+/// Projet Vercel trouvé à partir du seul jeton (évite de recopier les identifiants).
+#[derive(Clone, Debug, serde::Serialize, PartialEq, Eq)]
+pub struct DiscoveredProject {
+    pub id: String,
+    pub name: String,
+    pub team_id: Option<String>,
+    pub team_name: Option<String>,
+    /// Dépôt Git lié (`owner/nom`), si le projet est connecté à GitHub.
+    pub repo: Option<String>,
+    pub framework: Option<String>,
+    /// Adresse de production (`https://…`).
+    pub url: Option<String>,
+}
+
+/// Liste les projets accessibles avec ce jeton : compte personnel puis chaque équipe.
+pub async fn discover(api_base: &str, token: SecretValue) -> Result<Vec<DiscoveredProject>> {
+    let http = HttpClient::new(api_base, Auth::Bearer(token))?;
+    let get = |path: String| {
+        let http = http.clone();
+        async move {
+            http.send(Method::GET, &path, None, &[])
+                .await?
+                .ok()?
+                .json::<serde_json::Value>()
+        }
+    };
+    let teams = get("/v2/teams?limit=50".into()).await?;
+    let mut scopes: Vec<(Option<String>, Option<String>)> = vec![(None, None)];
+    for t in teams["teams"].as_array().into_iter().flatten() {
+        if let Some(id) = t["id"].as_str() {
+            scopes.push((Some(id.to_owned()), t["name"].as_str().map(str::to_owned)));
+        }
+    }
+    let mut out = Vec::new();
+    for (team_id, team_name) in scopes {
+        let path = match &team_id {
+            Some(t) => format!("/v9/projects?limit=100&teamId={}", q(t)),
+            None => "/v9/projects?limit=100".to_owned(),
+        };
+        // Un jeton limité à une équipe ne voit pas le compte personnel (et inversement).
+        let Ok(v) = get(path).await else { continue };
+        for p in v["projects"].as_array().into_iter().flatten() {
+            let link = &p["link"];
+            let repo = match (link["org"].as_str(), link["repo"].as_str()) {
+                (Some(o), Some(r)) => Some(format!("{o}/{r}")),
+                _ => None,
+            };
+            let url = p["targets"]["production"]["alias"]
+                .as_array()
+                .and_then(|a| a.first())
+                .and_then(|a| a.as_str())
+                .map(|h| format!("https://{h}"));
+            if let (Some(id), Some(name)) = (p["id"].as_str(), p["name"].as_str()) {
+                if out.iter().any(|d: &DiscoveredProject| d.id == id) {
+                    continue;
+                }
+                out.push(DiscoveredProject {
+                    id: id.to_owned(),
+                    name: name.to_owned(),
+                    team_id: team_id.clone(),
+                    team_name: team_name.clone(),
+                    repo,
+                    framework: p["framework"].as_str().map(str::to_owned),
+                    url,
+                });
+            }
+        }
+    }
+    Ok(out)
+}
+
 pub struct Vercel {
     http: HttpClient,
     project: String,
@@ -463,6 +534,46 @@ mod tests {
             .await
             .is_err());
         assert!(c.execute("x", &serde_json::json!({})).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn discover_lists_personal_and_team_projects() {
+        let s = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/v2/teams"))
+            .respond_with(
+                ResponseTemplate::new(200)
+                    .set_body_json(serde_json::json!({"teams":[{"id":"team_1","name":"Équipe"}]})),
+            )
+            .mount(&s)
+            .await;
+        Mock::given(method("GET"))
+            .and(path("/v9/projects"))
+            .and(wiremock::matchers::query_param("teamId", "team_1"))
+            .respond_with(
+                ResponseTemplate::new(200).set_body_json(serde_json::json!({"projects":[
+                    {"id":"prj_t","name":"site-equipe","framework":"nextjs",
+                     "link":{"type":"github","org":"me","repo":"site"},
+                     "targets":{"production":{"alias":["site.vercel.app"]}}}
+                ]})),
+            )
+            .mount(&s)
+            .await;
+        Mock::given(method("GET"))
+            .and(path("/v9/projects"))
+            .respond_with(
+                ResponseTemplate::new(200)
+                    .set_body_json(serde_json::json!({"projects":[{"id":"prj_p","name":"perso"}]})),
+            )
+            .mount(&s)
+            .await;
+        let found = discover(&s.uri(), SecretValue::new("t")).await.unwrap();
+        assert_eq!(found.len(), 2);
+        let t = found.iter().find(|p| p.id == "prj_t").unwrap();
+        assert_eq!(t.team_id.as_deref(), Some("team_1"));
+        assert_eq!(t.repo.as_deref(), Some("me/site"));
+        assert_eq!(t.url.as_deref(), Some("https://site.vercel.app"));
+        assert!(found.iter().any(|p| p.id == "prj_p" && p.team_id.is_none()));
     }
 
     #[tokio::test]

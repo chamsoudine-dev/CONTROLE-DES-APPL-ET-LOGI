@@ -45,10 +45,12 @@ pub enum Action {
     Media,
     Licenses,
     Delete,
+    /// Modifier les fichiers d'un dépôt (commit depuis l'onglet Fichiers).
+    EditCode,
 }
 
 impl Action {
-    pub const ALL: [Action; 8] = [
+    pub const ALL: [Action; 9] = [
         Self::View,
         Self::Redeploy,
         Self::Rollback,
@@ -57,6 +59,7 @@ impl Action {
         Self::Media,
         Self::Licenses,
         Self::Delete,
+        Self::EditCode,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -69,6 +72,7 @@ impl Action {
             Self::Media => "media",
             Self::Licenses => "licenses",
             Self::Delete => "delete",
+            Self::EditCode => "edit_code",
         }
     }
 
@@ -99,6 +103,7 @@ impl Action {
             Self::Media => "Médias",
             Self::Licenses => "Licences",
             Self::Delete => "Supprimer",
+            Self::EditCode => "Modifier le code (fichiers)",
         }
     }
 }
@@ -131,11 +136,12 @@ impl Role {
     }
 }
 
-/// Matrice par défaut : tout sauf la suppression.
+/// Matrice par défaut : tout sauf la suppression et la modification du code, à activer
+/// explicitement (avec ré-authentification) par l'utilisateur.
 pub fn default_matrix() -> BTreeMap<Action, bool> {
     Action::ALL
         .into_iter()
-        .map(|a| (a, a != Action::Delete))
+        .map(|a| (a, !matches!(a, Action::Delete | Action::EditCode)))
         .collect()
 }
 

@@ -104,7 +104,7 @@ export interface Device {
 
 // ---------- Phase 2 ----------
 export type AccessMode = "read_only" | "read_write" | "disabled";
-export type PolicyAction = "view" | "redeploy" | "rollback" | "release" | "edit_env" | "media" | "licenses" | "delete";
+export type PolicyAction = "view" | "redeploy" | "rollback" | "release" | "edit_env" | "media" | "licenses" | "delete" | "edit_code";
 export const ACTION_LABELS: Record<PolicyAction, string> = {
   view: "Voir",
   redeploy: "Redéployer",
@@ -114,6 +114,7 @@ export const ACTION_LABELS: Record<PolicyAction, string> = {
   media: "Médias",
   licenses: "Licences",
   delete: "Supprimer",
+  edit_code: "Modifier le code (fichiers)",
 };
 export type ProviderId = "github" | "vercel" | "supabase" | "firebase" | "netlify" | "cloudflare" | "cloudinary" | "custom";
 export interface App {
