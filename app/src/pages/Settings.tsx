@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { getTheme, setTheme as saveTheme, type ThemeChoice } from "@/lib/theme";
 import { getAutoApplyUi, getAutoCheck, setAutoApplyUi, setAutoCheck } from "@/lib/updates";
 import { FrontendUpdateCard } from "@/components/FrontendUpdate";
+import { ActivationCard } from "@/components/ActivationCard";
 import { UpdateCard } from "@/components/UpdateCard";
 
 export function Settings({ onChanged }: { onChanged: () => void }) {
@@ -684,6 +685,7 @@ function UpdatesSettings() {
   const [autoUi, setAutoUi] = React.useState(getAutoApplyUi);
   return (
     <div className="space-y-4">
+      <ActivationCard />
       <UpdateCard />
       <FrontendUpdateCard />
 

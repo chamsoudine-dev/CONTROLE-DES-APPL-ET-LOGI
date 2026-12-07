@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-activation-activate"
+description = "Enables the activation_activate command without any pre-configured scope."
+commands.allow = ["activation_activate"]
+
+[[permission]]
+identifier = "deny-activation-activate"
+description = "Denies the activation_activate command without any pre-configured scope."
+commands.deny = ["activation_activate"]

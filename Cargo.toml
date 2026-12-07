@@ -4,10 +4,12 @@ members = ["crates/core", "crates/connectors", "crates/license", "sdk/rust", "ap
 exclude = ["fuzz"]
 
 [workspace.package]
-version = "2.6.0"
+version = "2.7.0"
 edition = "2021"
 rust-version = "1.89"
-license = "MIT OR Apache-2.0"
+# Application et cœur : propriétaires (voir LICENSE). Les SDK et la bibliothèque de vérification
+# des licences restent sous licence libre : ils sont intégrés dans les applications des clients.
+license = "LicenseRef-Proprietary"
 repository = "https://github.com/chamsoudine-dev/Logiciel-"
 authors = ["Control Center contributors"]
 

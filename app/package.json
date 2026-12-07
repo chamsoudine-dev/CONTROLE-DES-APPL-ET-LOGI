@@ -1,7 +1,8 @@
 {
   "name": "control-center",
   "private": true,
-  "version": "2.6.0",
+  "license": "SEE LICENSE IN ../LICENSE",
+  "version": "2.7.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

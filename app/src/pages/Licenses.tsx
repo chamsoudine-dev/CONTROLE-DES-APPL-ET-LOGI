@@ -704,6 +704,14 @@ function ProductsTab({ apps, products, licenses, act }: { apps: App[]; products:
                   <div className="min-w-0">
                     <div className="truncate font-semibold">{p.name}</div>
                     <div className="truncate text-xs text-muted-foreground">{appName(p.app_id) ?? "Aucune application liée"}</div>
+                    <button
+                      type="button"
+                      title="Copier l'identifiant du produit (ex. CC_ACTIVATION_PRODUCT_ID pour vendre Control Center)"
+                      className="mt-0.5 block max-w-full truncate font-mono text-[11px] text-muted-foreground hover:text-foreground"
+                      onClick={() => navigator.clipboard?.writeText(p.id).catch(() => undefined)}
+                    >
+                      ID : {p.id}
+                    </button>
                   </div>
                   <div className="tabular text-lg font-semibold">{money(p.price_cents, p.currency)}</div>
                 </div>

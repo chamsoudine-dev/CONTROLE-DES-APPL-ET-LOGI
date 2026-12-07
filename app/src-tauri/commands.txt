@@ -117,3 +117,6 @@ frontend_update_reset
 frontend_boot_ok
 connector_query
 vercel_discover
+activation_status
+activation_activate
+activation_deactivate

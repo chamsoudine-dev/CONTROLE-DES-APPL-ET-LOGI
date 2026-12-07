@@ -16,6 +16,12 @@ permissions:
 
 env:
   TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  # Version commerciale : clé(s) publique(s) de licence du vendeur et identifiant du produit
+  # « Control Center » (Licences → Produits). Absentes : aucune activation exigée.
+  CC_ACTIVATION_PUBKEYS: ${{ vars.CC_ACTIVATION_PUBKEYS }}
+  CC_ACTIVATION_PRODUCT_ID: ${{ vars.CC_ACTIVATION_PRODUCT_ID }}
+  # Facultatif : URL de la liste de révocation (Licences → Révocations), pour désactiver une clé.
+  CC_ACTIVATION_REVOCATION_URL: ${{ vars.CC_ACTIVATION_REVOCATION_URL }}
 
 jobs:
   create-release:

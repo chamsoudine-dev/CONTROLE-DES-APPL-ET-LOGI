@@ -1,0 +1,15 @@
+## Bibliothèques Rust
+
+{{#each overview}}- {{{name}}} : {{count}} paquet(s)
+{{/each}}
+
+{{#each licenses}}
+### {{{name}}}
+
+Utilisée par : {{#each used_by}}{{crate.name}} {{crate.version}}{{#unless @last}}, {{/unless}}{{/each}}
+
+```
+{{{text}}}
+```
+
+{{/each}}

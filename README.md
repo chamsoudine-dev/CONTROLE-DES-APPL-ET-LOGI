@@ -54,4 +54,7 @@ Signalement de vulnérabilité : voir `SECURITY.md`.
 
 ## Licence
 
-MIT OR Apache-2.0.
+Application propriétaire à partir de la version 2.7.0 : voir `LICENSE` (contrat de licence
+utilisateur final) et `THIRD_PARTY_LICENSES.md` (composants libres). Les SDK (`sdk/`) et
+`crates/license` restent sous licence MIT ou Apache 2.0. Vendre Control Center :
+[docs/vendre.md](docs/vendre.md) ; guide de l'acheteur : [docs/guide-acheteur.md](docs/guide-acheteur.md).

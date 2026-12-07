@@ -22,15 +22,22 @@ pub fn vault_status(state: State<'_, AppState>) -> VaultStatus {
 #[tauri::command]
 pub fn vault_setup(
     state: State<'_, AppState>,
+    activation: State<'_, crate::activation::Activation>,
     display_name: String,
     passphrase: String,
 ) -> CmdResult<()> {
+    activation.ensure()?;
     bounded(&passphrase, 1024, "phrase secrète")?;
     state.vault.lock().setup(&display_name, &passphrase)
 }
 
 #[tauri::command]
-pub fn vault_unlock(state: State<'_, AppState>, passphrase: String) -> CmdResult<UnlockStep> {
+pub fn vault_unlock(
+    state: State<'_, AppState>,
+    activation: State<'_, crate::activation::Activation>,
+    passphrase: String,
+) -> CmdResult<UnlockStep> {
+    activation.ensure()?;
     bounded(&passphrase, 1024, "phrase secrète")?;
     state.vault.lock().unlock(&passphrase)
 }
@@ -42,7 +49,12 @@ pub fn vault_complete_totp(state: State<'_, AppState>, code: String) -> CmdResul
 }
 
 #[tauri::command]
-pub fn vault_unlock_pin(state: State<'_, AppState>, pin: String) -> CmdResult<()> {
+pub fn vault_unlock_pin(
+    state: State<'_, AppState>,
+    activation: State<'_, crate::activation::Activation>,
+    pin: String,
+) -> CmdResult<()> {
+    activation.ensure()?;
     bounded(&pin, 16, "PIN")?;
     state.vault.lock().unlock_with_pin(&pin)
 }

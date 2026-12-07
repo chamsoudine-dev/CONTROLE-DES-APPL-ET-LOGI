@@ -1,0 +1,58 @@
+CONTRAT DE LICENCE D'UTILISATEUR FINAL — CONTROL CENTER
+(modèle à faire valider par un professionnel du droit avant la mise en vente)
+
+Éditeur : [NOM OU RAISON SOCIALE], [ADRESSE], [PAYS] — contact : [ADRESSE E-MAIL DE SUPPORT]
+(ci-après « l'Éditeur »)
+
+Le présent contrat s'applique à Control Center à partir de la version 2.7.0 (le « Logiciel »).
+Les versions antérieures, publiées sous licence MIT ou Apache 2.0, restent régies par ces
+licences. Les composants listés à l'article 8 restent sous leur propre licence.
+
+1. LICENCE ACCORDÉE
+   Sous réserve de l'achat d'une licence valide, l'Éditeur accorde à l'acheteur (le « Client »)
+   un droit personnel, non exclusif et non transférable d'installer et d'utiliser le Logiciel,
+   pour ses besoins propres ou ceux de son entreprise, sur le nombre d'ordinateurs indiqué lors
+   de l'achat (à défaut : un ordinateur à la fois). Une licence peut être retirée d'un ordinateur
+   (Paramètres → Mises à jour → Retirer la licence) pour être utilisée sur un autre.
+
+2. DURÉE
+   Licence « à vie » : sans limite de durée pour la version achetée et les mises à jour publiées
+   pendant [DURÉE, ex. 12 mois] après l'achat. Abonnement : jusqu'à la date d'expiration
+   indiquée dans la clé ; le renouvellement prolonge l'usage et l'accès aux mises à jour.
+
+3. RESTRICTIONS
+   Le Client ne peut pas : revendre, louer, prêter, sous-licencier ou distribuer le Logiciel ou
+   ses clés de licence ; contourner ou désactiver la vérification de licence ; décompiler ou
+   désassembler le Logiciel, sauf dans les limites permises par la loi applicable ; retirer les
+   mentions de propriété.
+
+4. DONNÉES DU CLIENT
+   Le Logiciel fonctionne localement. Les jetons, clés et données saisis par le Client sont
+   chiffrés sur son appareil et ne sont pas transmis à l'Éditeur. Le Client reste seul
+   responsable des comptes tiers (GitHub, Vercel, Supabase, etc.) qu'il connecte et des actions
+   qu'il déclenche sur ces services.
+
+5. MISES À JOUR ET SUPPORT
+   Les mises à jour sont proposées dans le Logiciel et vérifiées par signature. Le support est
+   assuré par e-mail à l'adresse ci-dessus, dans les conditions décrites sur la page de vente.
+
+6. GARANTIE ET RESPONSABILITÉ
+   Le Logiciel est fourni « en l'état ». Dans les limites permises par la loi applicable,
+   l'Éditeur ne garantit pas qu'il sera exempt d'erreurs et ne pourra être tenu responsable des
+   dommages indirects (perte de données, de revenus, interruption de service). La
+   responsabilité totale de l'Éditeur est limitée au prix payé pour la licence.
+
+7. REMBOURSEMENT ET RÉSILIATION
+   Conditions de remboursement : [À PRÉCISER, ex. 14 jours si la clé n'a pas été activée].
+   Toute violation du présent contrat met fin à la licence ; la clé peut alors être révoquée.
+
+8. COMPOSANTS LIBRES
+   Le Logiciel intègre des bibliothèques libres dont les licences sont reproduites dans
+   THIRD_PARTY_LICENSES.md. Les SDK de vérification de licence (dossier sdk/) et la bibliothèque
+   crates/license sont distribués sous licence MIT ou Apache 2.0 (au choix).
+
+9. DROIT APPLICABLE
+   Le présent contrat est régi par le droit de [PAYS]. Tout litige relève des tribunaux de
+   [VILLE], sauf disposition légale impérative contraire.
+
+© [ANNÉE] [NOM OU RAISON SOCIALE]. Tous droits réservés.

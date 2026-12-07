@@ -3,7 +3,7 @@ name = "cc-license"
 description = "Génération et vérification de licences PASETO v4.public (Ed25519)"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license = "MIT OR Apache-2.0"
 rust-version.workspace = true
 
 [lints]

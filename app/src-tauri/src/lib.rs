@@ -2,6 +2,7 @@
 //! `commands.txt` et autorisées par `capabilities/default.json`.
 #![forbid(unsafe_code)]
 
+mod activation;
 mod cmd_accounts;
 mod cmd_apps;
 mod cmd_github;
@@ -55,6 +56,9 @@ pub fn run() {
         .plugin(tauri_plugin_process::init());
     builder
         .manage(frontend_ota::OtaHandle(ota.clone()))
+        .manage(activation::Activation::new(
+            activation::ActivationConfig::embedded(),
+        ))
         .setup(move |app| {
             let dir = app.path().app_data_dir()?;
             // Interface installée chargée AVANT la création de la fenêtre (`create: false`).
@@ -68,6 +72,16 @@ pub fn run() {
                 .unwrap_or_default()
                 .to_owned();
             frontend_ota::load_at_startup(&ota, dir.join("frontend"), pubkey);
+            app.state::<activation::Activation>().load(&dir);
+            {
+                let handle = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    let _ = handle
+                        .state::<activation::Activation>()
+                        .refresh_revocations()
+                        .await;
+                });
+            }
             for w in &app.config().app.windows {
                 tauri::WebviewWindowBuilder::from_config(app.handle(), w)?.build()?;
             }
@@ -196,6 +210,9 @@ pub fn run() {
             frontend_ota::frontend_update_install,
             frontend_ota::frontend_update_reset,
             frontend_ota::frontend_boot_ok,
+            activation::activation_status,
+            activation::activation_activate,
+            activation::activation_deactivate,
         ])
         .run(context)
         .expect("erreur au lancement de Control Center");

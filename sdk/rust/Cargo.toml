@@ -3,14 +3,14 @@ name = "control-center-license"
 description = "SDK Rust de vérification de licences Control Center (hors ligne)"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license = "MIT OR Apache-2.0"
 rust-version.workspace = true
 
 [lints]
 workspace = true
 
 [dependencies]
-cc-license = { path = "../../crates/license", version = "2.6.0" }
+cc-license = { path = "../../crates/license", version = "2.7.0" }
 time = "0.3"
 
 [dev-dependencies]

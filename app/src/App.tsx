@@ -6,6 +6,7 @@ import { LockScreen } from "@/pages/LockScreen";
 import { Shell } from "@/pages/Shell";
 import { ReauthProvider } from "@/components/Reauth";
 import { confirmFrontendBoot } from "@/lib/updates";
+import { ActivationScreen, type ActivationStatus } from "@/pages/Activation";
 
 /** Signale l'activité de l'utilisateur au cœur (verrouillage auto), au plus toutes les 20 s. */
 function useActivityPing(enabled: boolean) {
@@ -30,6 +31,13 @@ export default function App() {
   // (sinon le prochain lancement revient automatiquement à l'interface intégrée).
   React.useEffect(confirmFrontendBoot, []);
   const [status, setStatus] = React.useState<VaultStatus | null>(null);
+  // Version commerciale : licence exigée avant tout (création ou ouverture du coffre).
+  const [activation, setActivation] = React.useState<ActivationStatus | null>(null);
+  React.useEffect(() => {
+    call<ActivationStatus>("activation_status")
+      .then((a) => setActivation(a ?? null))
+      .catch(() => setActivation(null));
+  }, []);
   const [profile, setProfile] = React.useState<Profile | null>(null);
   const [onboardingStep, setOnboardingStep] = React.useState<number | null>(null);
 
@@ -56,6 +64,7 @@ export default function App() {
 
   useActivityPing(status?.state === "unlocked");
 
+  if (activation && !activation.active) return <ActivationScreen status={activation} onActivated={setActivation} />;
   if (!status) return <div className="p-8 text-muted-foreground">Chargement…</div>;
   if (status.state === "uninitialized")
     return <Onboarding initialStep={0} onDone={() => { setOnboardingStep(-1); refresh(); }} />;

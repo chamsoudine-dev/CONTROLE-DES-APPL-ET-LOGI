@@ -2,6 +2,16 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [SemVer](https://semver.org/lang/fr/).
 
+## [2.7.0] — non publiée
+
+### Version commerciale : activation par licence
+- **Activation par clé de licence** au premier lancement : vérification hors ligne (signature Ed25519, produit « Control Center », dates). Sans licence valide, le coffre ne peut être ni créé ni ouvert. Clé publique et produit embarqués à la construction (`CC_ACTIVATION_PUBKEYS`, `CC_ACTIVATION_PRODUCT_ID`) ; sans eux, aucune activation n'est exigée.
+- **Révocation** : liste signée téléchargée au démarrage (`CC_ACTIVATION_REVOCATION_URL`), conservée hors ligne, protégée contre le rejeu d'une liste plus ancienne.
+- **Paramètres → Mises à jour** : titulaire, type et expiration de la licence ; retrait de la licence pour changer d'ordinateur.
+- **Licences → Produits** : identifiant du produit affiché et copiable.
+- **Licences** : application propriétaire (`LICENSE`, modèle de contrat à compléter) ; SDK et `crates/license` restent sous MIT ou Apache 2.0 ; `THIRD_PARTY_LICENSES.md` généré par `scripts/third-party-licenses.sh`.
+- **Guides** : `docs/vendre.md` (vendeur) et `docs/guide-acheteur.md` (acheteur).
+
 ## [2.6.0] — 2026-12-07
 
 ### Dépôt : workflows, exécutions, releases et fichiers ; Vercel sans identifiants à recopier

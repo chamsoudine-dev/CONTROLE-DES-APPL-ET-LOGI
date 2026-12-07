@@ -134,6 +134,9 @@
     "allow-frontend-update-reset",
     "allow-frontend-boot-ok",
     "allow-connector-query",
-    "allow-vercel-discover"
+    "allow-vercel-discover",
+    "allow-activation-status",
+    "allow-activation-activate",
+    "allow-activation-deactivate"
   ]
 }
