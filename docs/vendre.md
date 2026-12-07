@@ -29,8 +29,9 @@ Ce guide s'adresse au vendeur (vous). L'acheteur, lui, suit `docs/guide-acheteur
 
 Dans votre Control Center actuel :
 
-1. **Licences → Révocations** : si ce n'est pas fait, générez la **clé de signature des licences**,
-   puis **sauvegardez-la** (sauvegarde chiffrée, à garder hors ligne). Si vous la perdez, vous ne
+1. **Licences → Révocations → Clé de signature des licences** : cliquez sur « Générer la clé de
+   signature » si elle n'existe pas, puis « Télécharger la sauvegarde chiffrée » (à garder hors
+   ligne, avec sa phrase de protection). Si vous la perdez, vous ne
    pourrez plus émettre de licences valides pour les versions déjà vendues.
 2. **Licences → Produits → Nouveau produit** : nom `Control Center`, type « à vie » ou
    « abonnement » (avec la durée), prix. Cliquez sur la ligne **ID** du produit pour copier son
@@ -63,17 +64,21 @@ Ces valeurs ne sont pas secrètes : elles permettent seulement de *vérifier* un
 Comme d'habitude : fusion dans `main` puis tag `vX.Y.Z`. La construction embarque automatiquement
 les variables ci-dessus. Les installateurs sont publiés dans `control-center-releases`.
 
-### Première fois (passage à la 2.7.0) : dans cet ordre
+### Première fois : dans cet ordre
 
-1. Étapes 0 et 1 terminées (secret, variables, votre propre licence copiée).
-2. Fusion dans `main`, puis tag `v2.7.0` → la release apparaît dans `control-center-releases`.
-3. **Installez la 2.7.0 à la main, une seule fois** : votre 2.6.0 cherche ses mises à jour dans
+1. **Version 2.7.0, sans protection** : variables `CC_ACTIVATION_*` **non définies**, secret
+   `RELEASES_TOKEN` en place. Fusion dans `main`, puis tag `v2.7.0` → la release apparaît dans
+   `control-center-releases`.
+2. **Installez la 2.7.0 à la main, une seule fois** : votre 2.6.0 cherche ses mises à jour dans
    l'ancien dépôt et ne la verra pas. Téléchargez `Control.Center_2.7.0_x64-setup.exe` depuis
    `control-center-releases` et lancez-le : il remplace la 2.6.0, vos données sont conservées.
-4. Au démarrage, collez **votre licence** (étape 1.3).
-5. Vérifiez Paramètres → Mises à jour (licence, recherche de mise à jour).
-6. Passez ensuite **ce dépôt de code en privé** (Settings → General → Danger Zone → Change
-   visibility). Les mises à jour des clients continuent : elles viennent de `control-center-releases`.
+3. **Dans la 2.7.0**, faites l'étape 1 (clé de signature + sauvegarde, produit, votre licence),
+   puis définissez les variables `CC_ACTIVATION_*`.
+4. **Version 2.7.1** (simple changement de numéro de version) : fusion puis tag `v2.7.1`.
+5. Dans l'application : **Paramètres → Mises à jour → Mettre à jour**. Elle redémarre en 2.7.1 et
+   demande la licence : collez **la vôtre**. Le nouveau circuit de mise à jour est ainsi vérifié.
+6. Passez **ce dépôt de code en privé** (Settings → General → Danger Zone → Change visibility). Les
+   mises à jour continuent : elles viennent de `control-center-releases`.
 
 Les versions suivantes se mettent à jour toutes seules depuis l'application.
 

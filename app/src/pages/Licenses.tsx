@@ -891,9 +891,57 @@ function SalesTab({ products, customers, sales, act }: { products: Product[]; cu
 
 // ---------------------------------------------------------------------------- révocations
 
+function SigningKeySection({ rev, act }: { rev: RevocationInfo; act: Act }) {
+  const [pass, setPass] = React.useState("");
+  const hasKey = rev.public_keys.length > 0;
+  return (
+    <Section
+      title="Clé de signature des licences"
+      hint="Elle signe chaque licence que vous émettez. Sa partie publique est embarquée dans vos applications (et dans Control Center vendu) pour vérifier les licences hors ligne."
+    >
+      <div className="space-y-4 p-5">
+        {!hasKey ? (
+          <Button onClick={() => act(() => call<string>("license_key_generate"), (kid) => `Clé ${kid} générée. Sauvegardez-la maintenant (ci-dessous).`)}>
+            <KeyRound className="h-4 w-4" /> Générer la clé de signature
+          </Button>
+        ) : (
+          <Alert tone="success">Clé de signature présente sur cet appareil.</Alert>
+        )}
+        {hasKey && (
+          <div className="space-y-2">
+            <Field label="Sauvegarde chiffrée (à garder hors ligne : sans elle, plus aucune licence valide ne pourra être émise)">
+              <Input
+                type="password"
+                value={pass}
+                onChange={(e) => setPass(e.target.value)}
+                placeholder="Phrase de protection de la sauvegarde (12 caractères minimum)"
+                aria-label="Phrase de protection de la sauvegarde"
+              />
+            </Field>
+            <Button
+              variant="outline"
+              disabled={pass.length < 12}
+              onClick={async () => {
+                const r = await act(() => call<string>("license_key_backup", { backupPassphrase: pass }), () => "Sauvegarde chiffrée téléchargée.");
+                if (r) {
+                  download("cle-signature-licences.ccbackup", r, "application/octet-stream");
+                  setPass("");
+                }
+              }}
+            >
+              <Download className="h-4 w-4" /> Télécharger la sauvegarde chiffrée
+            </Button>
+          </div>
+        )}
+      </div>
+    </Section>
+  );
+}
+
 function RevocationsTab({ rev, act }: { rev: RevocationInfo; act: Act }) {
   return (
     <div className="space-y-6">
+      <SigningKeySection rev={rev} act={act} />
       <Section
         title="Liste de révocation"
         hint="Les applications téléchargent une liste signée depuis un dépôt GitHub public : uniquement des identifiants de licences révoquées, signés."
